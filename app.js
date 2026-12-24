@@ -1,3310 +1,2086 @@
-
-/* ============================================================
+/* =========================================================
    SCHOOL OS 3.0
-   Main application logic
-   Version: 3.0.0
-   ============================================================ */
+   Main stylesheet
+   Vanilla CSS · Responsive · iOS-first
+   ========================================================= */
 
-'use strict';
+/* -------------------- 1. RESET -------------------- */
 
-/* ============================================================
-   01. CONFIGURATION
-   ============================================================ */
-
-const SOS = {
-    version: '3.0.0',
-    storageKey: 'schoolOS_3_0_data',
-    backupKey: 'schoolOS_3_0_backup',
-    xp: {
-        homework: 15,
-        excellentGrade: 10,
-        achievement: 0
-    },
-    levels: [
-        { level: 1, xp: 0, name: 'Новичок' },
-        { level: 2, xp: 100, name: 'Ученик' },
-        { level: 3, xp: 250, name: 'Старательный' },
-        { level: 4, xp: 450, name: 'Знаток' },
-        { level: 5, xp: 700, name: 'Продвинутый' },
-        { level: 6, xp: 1000, name: 'Эксперт' },
-        { level: 7, xp: 1400, name: 'Мастер' },
-        { level: 8, xp: 1900, name: 'Профессионал' },
-        { level: 9, xp: 2500, name: 'Эрудит' },
-        { level: 10, xp: 3300, name: 'Легенда' }
-    ],
-    themes: {
-        graphite: {
-            name: 'Graphite',
-            background: '#171819',
-            surface: '#222426',
-            text: '#f2f2f2'
-        },
-        silver: {
-            name: 'Silver',
-            background: '#f1f2f4',
-            surface: '#ffffff',
-            text: '#202124'
-        },
-        blue: {
-            name: 'Dark Blue',
-            background: '#101a2b',
-            surface: '#1a2940',
-            text: '#f3f6fc'
-        }
-    }
-};
-
-const DAYS = [
-    'Понедельник',
-    'Вторник',
-    'Среда',
-    'Четверг',
-    'Пятница'
-];
-
-const DEFAULT_SCHEDULE = {
-    0: [
-        'Английский язык',
-        'Кембридж',
-        'Геометрия',
-        'Основы дизайна',
-        'Русский язык',
-        'Литература',
-        'Прогулка / обед',
-        'История'
-    ],
-    1: [
-        'Алгебра',
-        'Химия',
-        'Биология',
-        'География',
-        'Физика',
-        'Теория вероятности',
-        'Прогулка / обед',
-        'Обществознание'
-    ],
-    2: [
-        'Алгебра',
-        'Английский язык',
-        'Русский язык',
-        'Литература',
-        'Информатика',
-        'ОБЗР',
-        'Прогулка / обед',
-        'История'
-    ],
-    3: [
-        'Биология',
-        'Геометрия',
-        'География',
-        'История',
-        'Химия',
-        'Кембридж',
-        'Прогулка / обед',
-        'Теннис'
-    ],
-    4: [
-        'Физкультура',
-        'Русский язык',
-        'Физика',
-        'Алгебра',
-        'Английский язык',
-        'Музыка',
-        'Прогулка / обед',
-        'Технология ИКТ'
-    ]
-};
-
-const DEFAULT_ACHIEVEMENTS = [
-    {
-        id: 'first_grade',
-        title: 'Первый результат',
-        description: 'Получи свою первую оценку.',
-        icon: '★',
-        rarity: 'Обычное',
-        condition: 'Добавить первую оценку',
-        unlocked: false,
-        progress: 0,
-        target: 1
-    },
-    {
-        id: 'first_homework',
-        title: 'Первый шаг',
-        description: 'Выполни первое домашнее задание.',
-        icon: '✓',
-        rarity: 'Обычное',
-        condition: 'Выполнить одно домашнее задание',
-        unlocked: false,
-        progress: 0,
-        target: 1
-    },
-    {
-        id: 'five_grades',
-        title: 'Отличный старт',
-        description: 'Получи пять оценок.',
-        icon: '✦',
-        rarity: 'Обычное',
-        condition: 'Добавить пять оценок',
-        unlocked: false,
-        progress: 0,
-        target: 5
-    },
-    {
-        id: 'ten_homeworks',
-        title: 'Дисциплина',
-        description: 'Выполни десять домашних заданий.',
-        icon: '◆',
-        rarity: 'Редкое',
-        condition: 'Выполнить десять домашних заданий',
-        unlocked: false,
-        progress: 0,
-        target: 10
-    },
-    {
-        id: 'excellent_average',
-        title: 'На высоте',
-        description: 'Добейся среднего балла не ниже 4.5.',
-        icon: '⬡',
-        rarity: 'Редкое',
-        condition: 'Средний балл не ниже 4.5 при наличии пяти оценок',
-        unlocked: false,
-        progress: 0,
-        target: 5
-    },
-    {
-        id: 'twenty_grades',
-        title: 'Стабильность',
-        description: 'Получи двадцать оценок.',
-        icon: '◎',
-        rarity: 'Редкое',
-        condition: 'Добавить двадцать оценок',
-        unlocked: false,
-        progress: 0,
-        target: 20
-    },
-    {
-        id: 'all_subjects',
-        title: 'Широкий кругозор',
-        description: 'Получи оценки по десяти разным предметам.',
-        icon: '⌘',
-        rarity: 'Секретное',
-        condition: 'Получить оценки по десяти предметам',
-        unlocked: false,
-        progress: 0,
-        target: 10
-    }
-];
-
-/* ============================================================
-   02. DATA MODEL
-   ============================================================ */
-
-function createInitialData() {
-    return {
-        version: SOS.version,
-
-        onboardingComplete: false,
-
-        profile: {
-            firstName: '',
-            lastName: '',
-            className: '',
-            schoolYear: '2026–2027',
-            specialization: '',
-            avatar: ''
-        },
-
-        settings: {
-            theme: 'graphite',
-            accent: '#a5a5a5',
-            calendarMode: 'weekdays',
-            notifications: true,
-            reducedMotion: false
-        },
-
-        schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
-
-        grades: [],
-        homework: [],
-
-        xp: 0,
-
-        achievements: JSON.parse(
-            JSON.stringify(DEFAULT_ACHIEVEMENTS)
-        ),
-
-        notifications: [],
-
-        selectedTab: 'home',
-
-        selectedDay: getTodayDay(),
-
-        calendarOffset: 0,
-
-        updatedAt: Date.now()
-    };
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
-function loadData() {
-    try {
-        const raw = localStorage.getItem(SOS.storageKey);
-
-        if (!raw) {
-            return createInitialData();
-        }
-
-        const parsed = JSON.parse(raw);
-        const initial = createInitialData();
-
-        return {
-            ...initial,
-            ...parsed,
-
-            profile: {
-                ...initial.profile,
-                ...(parsed.profile || {})
-            },
-
-            settings: {
-                ...initial.settings,
-                ...(parsed.settings || {})
-            },
-
-            schedule: {
-                ...initial.schedule,
-                ...(parsed.schedule || {})
-            },
-
-            grades: Array.isArray(parsed.grades)
-                ? parsed.grades
-                : [],
-
-            homework: Array.isArray(parsed.homework)
-                ? parsed.homework
-                : [],
-
-            achievements: Array.isArray(parsed.achievements)
-                ? mergeAchievements(parsed.achievements)
-                : initial.achievements,
-
-            notifications: Array.isArray(parsed.notifications)
-                ? parsed.notifications
-                : []
-        };
-    } catch (error) {
-        console.error('School OS: ошибка загрузки данных', error);
-        return createInitialData();
-    }
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
 }
 
-function mergeAchievements(saved) {
-    return DEFAULT_ACHIEVEMENTS.map(defaultItem => {
-        const existing = saved.find(
-            item => item.id === defaultItem.id
-        );
-
-        return existing
-            ? { ...defaultItem, ...existing }
-            : { ...defaultItem };
-    });
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+        "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    transition:
+        background-color 0.35s ease,
+        color 0.35s ease;
 }
 
-let state = loadData();
-
-function saveData() {
-    try {
-        state.updatedAt = Date.now();
-
-        localStorage.setItem(
-            SOS.storageKey,
-            JSON.stringify(state)
-        );
-
-        localStorage.setItem(
-            SOS.backupKey,
-            JSON.stringify(state)
-        );
-
-        return true;
-    } catch (error) {
-        console.error('School OS: ошибка сохранения', error);
-        showToast('Не удалось сохранить данные');
-        return false;
-    }
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }
 
-/* ============================================================
-   03. DOM HELPERS
-   ============================================================ */
-
-const $ = (selector, parent = document) =>
-    parent.querySelector(selector);
-
-const $$ = (selector, parent = document) =>
-    [...parent.querySelectorAll(selector)];
-
-function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[char]);
+button {
+    color: inherit;
+    cursor: pointer;
 }
 
-function uid() {
-    return (
-        Date.now().toString(36) +
-        Math.random().toString(36).slice(2, 9)
-    );
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
-function formatDate(dateString) {
-    if (!dateString) return 'Без даты';
-
-    const date = new Date(dateString + 'T12:00:00');
-
-    if (Number.isNaN(date.getTime())) {
-        return 'Без даты';
-    }
-
-    return new Intl.DateTimeFormat('ru-RU', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-    }).format(date);
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
-function todayISO() {
-    const date = new Date();
-    const offset = date.getTimezoneOffset();
-
-    return new Date(date.getTime() - offset * 60000)
-        .toISOString()
-        .slice(0, 10);
+img,
+svg {
+    max-width: 100%;
 }
 
-function getTodayDay() {
-    const day = new Date().getDay();
-
-    if (day === 0 || day === 6) {
-        return 0;
-    }
-
-    return day - 1;
+.hidden {
+    display: none !important;
 }
 
-function getDayName(index) {
-    return DAYS[index] || 'День';
+/* -------------------- 2. THEMES -------------------- */
+
+:root {
+    color-scheme: dark;
+
+    --accent: #8da8ff;
+    --accent-rgb: 141, 168, 255;
+
+    --background: #17191e;
+    --background-secondary: #1d2026;
+    --surface: #242830;
+    --surface-raised: #2b303a;
+    --surface-soft: #20242b;
+
+    --text: #f1f2f5;
+    --text-secondary: #a4a9b4;
+    --text-muted: #777e8b;
+
+    --border: rgba(255, 255, 255, 0.075);
+    --divider: rgba(255, 255, 255, 0.08);
+
+    --shadow-dark: rgba(0, 0, 0, 0.42);
+    --shadow-light: rgba(255, 255, 255, 0.055);
+
+    --success: #72c99b;
+    --warning: #e8b86c;
+    --danger: #e77d83;
+    --info: #83a9ef;
+
+    --radius-xs: 10px;
+    --radius-sm: 14px;
+    --radius-md: 19px;
+    --radius-lg: 25px;
+    --radius-xl: 31px;
+    --radius-pill: 999px;
+
+    --shadow-raised:
+        7px 7px 17px var(--shadow-dark),
+        -5px -5px 15px var(--shadow-light);
+
+    --shadow-inset:
+        inset 3px 3px 7px var(--shadow-dark),
+        inset -3px -3px 7px var(--shadow-light);
+
+    --shadow-soft:
+        0 8px 24px rgba(0, 0, 0, 0.13);
+
+    --topbar-height: 64px;
+    --nav-height: 78px;
+    --content-width: 760px;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-function getAverage(grades = state.grades) {
-    if (!grades.length) return 0;
+body[data-theme="graphite"],
+[data-theme="graphite"] {
+    color-scheme: dark;
 
-    const total = grades.reduce(
-        (sum, grade) => sum + Number(grade.value),
-        0
-    );
+    --background: #17191e;
+    --background-secondary: #1d2026;
+    --surface: #242830;
+    --surface-raised: #2b303a;
+    --surface-soft: #20242b;
 
-    return total / grades.length;
+    --text: #f1f2f5;
+    --text-secondary: #a4a9b4;
+    --text-muted: #777e8b;
+
+    --border: rgba(255, 255, 255, 0.075);
+    --divider: rgba(255, 255, 255, 0.08);
+
+    --shadow-dark: rgba(0, 0, 0, 0.42);
+    --shadow-light: rgba(255, 255, 255, 0.055);
 }
 
-function getLevel(xp = state.xp) {
-    let current = SOS.levels[0];
-    let next = SOS.levels[1] || null;
+body[data-theme="silver"],
+[data-theme="silver"] {
+    color-scheme: light;
 
-    for (let i = 0; i < SOS.levels.length; i++) {
-        if (xp >= SOS.levels[i].xp) {
-            current = SOS.levels[i];
-            next = SOS.levels[i + 1] || null;
-        }
-    }
+    --background: #e8eaf0;
+    --background-secondary: #e1e4eb;
+    --surface: #e8eaf0;
+    --surface-raised: #f0f2f7;
+    --surface-soft: #e2e5ec;
 
-    return {
-        ...current,
-        next,
-        progress: next
-            ? Math.min(
-                100,
-                ((xp - current.xp) /
-                    (next.xp - current.xp)) * 100
-            )
-            : 100,
-        remaining: next
-            ? Math.max(0, next.xp - xp)
-            : 0
-    };
+    --text: #242832;
+    --text-secondary: #666d7b;
+    --text-muted: #9299a5;
+
+    --border: rgba(30, 40, 60, 0.08);
+    --divider: rgba(30, 40, 60, 0.09);
+
+    --shadow-dark: rgba(145, 151, 165, 0.38);
+    --shadow-light: rgba(255, 255, 255, 0.95);
+
+    --shadow-soft: 0 8px 24px rgba(50, 60, 80, 0.08);
 }
 
-function getSubjectNames() {
-    const names = new Set();
+body[data-theme="dark-blue"],
+[data-theme="dark-blue"] {
+    color-scheme: dark;
 
-    Object.values(state.schedule).forEach(day => {
-        day.forEach(subject => {
-            if (subject && subject !== 'Прогулка / обед') {
-                names.add(subject);
-            }
-        });
-    });
+    --background: #101827;
+    --background-secondary: #142033;
+    --surface: #1a2940;
+    --surface-raised: #22334e;
+    --surface-soft: #17253a;
 
-    state.grades.forEach(grade => names.add(grade.subject));
-    state.homework.forEach(task => names.add(task.subject));
+    --text: #edf3ff;
+    --text-secondary: #a6b7d1;
+    --text-muted: #7589a8;
 
-    return [...names].sort((a, b) =>
-        a.localeCompare(b, 'ru')
-    );
+    --border: rgba(190, 215, 255, 0.09);
+    --divider: rgba(190, 215, 255, 0.09);
+
+    --shadow-dark: rgba(0, 0, 0, 0.42);
+    --shadow-light: rgba(180, 205, 255, 0.06);
 }
 
-function getInitials() {
-    const first = state.profile.firstName?.trim() || '';
-    const last = state.profile.lastName?.trim() || '';
+/* -------------------- 3. GLOBAL LAYOUT -------------------- */
 
-    return (
-        (first[0] || '') +
-        (last[0] || '')
-    ).toUpperCase() || 'SOS';
+body {
+    background: var(--background);
+    color: var(--text);
 }
 
-function setText(selector, value) {
-    const element = $(selector);
-
-    if (element) {
-        element.textContent = value;
-    }
+#app,
+.app,
+.app-container {
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
-/* ============================================================
-   04. NOTIFICATIONS AND TOASTS
-   ============================================================ */
-
-function showToast(message, duration = 2800) {
-    const container = $('#toastContainer');
-
-    if (!container) {
-        console.info(message);
-        return;
-    }
-
-    const toast = document.createElement('div');
-
-    toast.className = 'toast';
-    toast.textContent = message;
-
-    container.appendChild(toast);
-
-    requestAnimationFrame(() => {
-        toast.classList.add('toast-visible');
-    });
-
-    setTimeout(() => {
-        toast.classList.remove('toast-visible');
-
-        setTimeout(() => toast.remove(), 300);
-    }, duration);
+main,
+.main-content,
+.page-content {
+    width: 100%;
+    max-width: var(--content-width);
+    margin-inline: auto;
+    padding:
+        16px
+        18px
+        calc(var(--nav-height) + var(--safe-bottom) + 28px);
 }
 
-function addNotification(title, description, type = 'general') {
-    if (!state.settings.notifications) return;
-
-    state.notifications.unshift({
-        id: uid(),
-        title,
-        description,
-        type,
-        date: new Date().toISOString(),
-        read: false
-    });
-
-    state.notifications = state.notifications.slice(0, 50);
-
-    saveData();
-    updateNotificationIndicator();
+.page {
+    animation: page-enter 0.32s ease both;
 }
 
-function updateNotificationIndicator() {
-    const unread = state.notifications.filter(
-        item => !item.read
-    ).length;
-
-    const dot = $('#notificationDot');
-
-    if (dot) {
-        dot.hidden = unread === 0;
-        dot.textContent = unread > 9 ? '9+' : String(unread);
-    }
+.page-header {
+    margin: 8px 0 22px;
 }
 
-/* ============================================================
-   05. THEME SYSTEM
-   ============================================================ */
-
-function applyTheme() {
-    const theme = state.settings.theme || 'graphite';
-    const accent = state.settings.accent || '#a5a5a5';
-
-    document.documentElement.dataset.theme = theme;
-
-    document.documentElement.style.setProperty(
-        '--accent',
-        accent
-    );
-
-    document.documentElement.style.setProperty(
-        '--accent-color',
-        accent
-    );
-
-    const themeConfig = SOS.themes[theme];
-
-    if (themeConfig) {
-        document.documentElement.style.setProperty(
-            '--theme-background',
-            themeConfig.background
-        );
-
-        document.documentElement.style.setProperty(
-            '--theme-surface',
-            themeConfig.surface
-        );
-
-        document.documentElement.style.setProperty(
-            '--theme-text',
-            themeConfig.text
-        );
-    }
-
-    document.documentElement.classList.toggle(
-        'reduce-motion',
-        Boolean(state.settings.reducedMotion)
-    );
+.page-title {
+    margin: 0;
+    font-size: clamp(25px, 6vw, 32px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
 }
 
-function changeTheme(theme) {
-    if (!SOS.themes[theme]) return;
-
-    state.settings.theme = theme;
-
-    applyTheme();
-    saveData();
-
-    renderCurrentScreen();
-    showToast(`Тема ${SOS.themes[theme].name} применена`);
+.page-subtitle {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 14px;
 }
 
-function changeAccent(color) {
-    if (!/^#[0-9a-f]{6}$/i.test(color)) return;
-
-    state.settings.accent = color;
-
-    applyTheme();
-    saveData();
+.section {
+    margin-top: 25px;
 }
 
-/* ============================================================
-   06. NAVIGATION
-   ============================================================ */
-
-const TAB_NAMES = {
-    home: 'Главное',
-    grades: 'Оценки',
-    analytics: 'Аналитика',
-    profile: 'Профиль'
-};
-
-function navigate(tab) {
-    if (!TAB_NAMES[tab]) return;
-
-    state.selectedTab = tab;
-
-    saveData();
-
-    $$('.nav-item').forEach(item => {
-        const active = item.dataset.tab === tab;
-
-        item.classList.toggle('active', active);
-        item.setAttribute('aria-current', active ? 'page' : 'false');
-    });
-
-    moveNavigationIndicator(tab);
-    renderCurrentScreen();
-
-    window.scrollTo({
-        top: 0,
-        behavior: state.settings.reducedMotion
-            ? 'auto'
-            : 'smooth'
-    });
+.section-title {
+    margin: 0 0 13px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
 }
 
-function moveNavigationIndicator(tab) {
-    const nav = $('#bottomNav');
-    const indicator = $('#navIndicator');
-    const item = $(`.nav-item[data-tab="${tab}"]`);
-
-    if (!nav || !indicator || !item) return;
-
-    const navRect = nav.getBoundingClientRect();
-    const itemRect = item.getBoundingClientRect();
-
-    const left = itemRect.left - navRect.left;
-
-    indicator.style.width = `${itemRect.width}px`;
-    indicator.style.transform = `translateX(${left}px)`;
+.muted {
+    color: var(--text-secondary);
 }
 
-/* ============================================================
-   07. MAIN RENDERER
-   ============================================================ */
-
-function renderCurrentScreen() {
-    const main = $('#main');
-
-    if (!main) return;
-
-    const screens = {
-        home: renderHome,
-        grades: renderGrades,
-        analytics: renderAnalytics,
-        profile: renderProfile
-    };
-
-    const renderer = screens[state.selectedTab] || renderHome;
-
-    main.innerHTML = '';
-    main.appendChild(renderer());
-
-    requestAnimationFrame(() => {
-        moveNavigationIndicator(state.selectedTab);
-    });
+.small-text {
+    font-size: 12px;
+    color: var(--text-muted);
 }
 
-function createElement(tag, className, content = '') {
-    const element = document.createElement(tag);
+/* -------------------- 4. TOP BAR -------------------- */
 
-    if (className) {
-        element.className = className;
-    }
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
 
-    if (content !== undefined && content !== null) {
-        element.innerHTML = content;
-    }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-    return element;
+    min-height: calc(var(--topbar-height) + var(--safe-top));
+    padding:
+        calc(var(--safe-top) + 7px)
+        18px
+        7px;
+
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    border-bottom: 1px solid var(--border);
 }
 
-/* ============================================================
-   08. HOME SCREEN
-   ============================================================ */
-
-function renderHome() {
-    const screen = createElement('section', 'screen home-screen');
-
-    const heading = createElement(
-        'div',
-        'screen-heading',
-        `
-            <div>
-                <p class="eyebrow">SCHOOL OS 3.0</p>
-                <h1>Расписание</h1>
-                <p class="screen-subtitle">
-                    ${escapeHTML(state.profile.firstName || 'Твой учебный день')}
-                </p>
-            </div>
-        `
-    );
-
-    screen.appendChild(heading);
-    screen.appendChild(renderCalendar());
-    screen.appendChild(renderDayLessons());
-
-    return screen;
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 11px;
 }
 
-function renderCalendar() {
-    const wrapper = createElement('section', 'calendar-section');
-
-    const controls = createElement(
-        'div',
-        'calendar-controls',
-        `
-            <div>
-                <h2>Календарь</h2>
-                <p class="muted">
-                    ${state.settings.calendarMode === 'weekdays'
-                        ? 'Выбери день недели'
-                        : 'Выбери дату'}
-                </p>
-            </div>
-
-            <button class="icon-button calendar-mode-button"
-                    id="calendarModeBtn"
-                    type="button"
-                    aria-label="Изменить режим календаря">
-                ${state.settings.calendarMode === 'weekdays'
-                    ? '▦'
-                    : '☷'}
-            </button>
-        `
-    );
-
-    wrapper.appendChild(controls);
-
-    const calendar = createElement('div', 'calendar');
-
-    if (state.settings.calendarMode === 'weekdays') {
-        calendar.classList.add('calendar-weekdays');
-
-        DAYS.forEach((day, index) => {
-            const button = createElement(
-                'button',
-                `calendar-day ${state.selectedDay === index ? 'selected' : ''}`,
-                `
-                    <span class="calendar-day-name">
-                        ${day}
-                    </span>
-                `
-            );
-
-            button.type = 'button';
-            button.dataset.day = index;
-
-            calendar.appendChild(button);
-        });
-    } else {
-        const date = new Date();
-        date.setDate(1);
-        date.setMonth(date.getMonth() + state.calendarOffset);
-
-        const year = date.getFullYear();
-        const month = date.getMonth();
-
-        const monthTitle = createElement(
-            'div',
-            'calendar-month-heading',
-            `
-                <button class="icon-button"
-                        data-calendar-shift="-1"
-                        aria-label="Предыдущий месяц">‹</button>
-
-                <strong>
-                    ${new Intl.DateTimeFormat('ru-RU', {
-                        month: 'long',
-                        year: 'numeric'
-                    }).format(date)}
-                </strong>
-
-                <button class="icon-button"
-                        data-calendar-shift="1"
-                        aria-label="Следующий месяц">›</button>
-            `
-        );
-
-        calendar.appendChild(monthTitle);
-
-        const grid = createElement('div', 'calendar-date-grid');
-
-        ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-            .forEach(day => {
-                grid.appendChild(
-                    createElement('div', 'calendar-weekday-label', day)
-                );
-            });
-
-        const firstDay = new Date(year, month, 1).getDay();
-        const offset = (firstDay + 6) % 7;
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 0; i < offset; i++) {
-            grid.appendChild(
-                createElement('div', 'calendar-empty')
-            );
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-            const dateButton = createElement(
-                'button',
-                'calendar-date',
-                `
-                    <span class="calendar-date-number">${day}</span>
-                    <span class="calendar-date-weekday">
-                        ${new Intl.DateTimeFormat('ru-RU', {
-                            weekday: 'short'
-                        }).format(new Date(year, month, day))}
-                    </span>
-                `
-            );
-
-            dateButton.type = 'button';
-            dateButton.dataset.date = [
-                year,
-                String(month + 1).padStart(2, '0'),
-                String(day).padStart(2, '0')
-            ].join('-');
-
-            const selectedDate = dateButton.dataset.date;
-
-            if (selectedDate === todayISO()) {
-                dateButton.classList.add('today');
-            }
-
-            if (selectedDate === state.selectedDate) {
-                dateButton.classList.add('selected');
-            }
-
-            grid.appendChild(dateButton);
-        }
-
-        calendar.appendChild(grid);
-    }
-
-    wrapper.appendChild(calendar);
-
-    return wrapper;
+.topbar-title {
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -0.35px;
 }
 
-function renderDayLessons() {
-    const wrapper = createElement('section', 'lessons-section');
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-    const heading = createElement(
-        'div',
-        'section-heading',
-        `
-            <div>
-                <h2>Уроки</h2>
-                <p class="muted">
-                    ${getDayName(state.selectedDay)}
-                </p>
-            </div>
+    width: 43px;
+    height: 43px;
+    flex: 0 0 auto;
 
-            <span class="section-count">
-                ${(state.schedule[state.selectedDay] || []).length}
-            </span>
-        `
-    );
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 15px;
 
-    wrapper.appendChild(heading);
+    color: var(--text);
+    background: var(--surface);
 
-    const lessons = state.schedule[state.selectedDay] || [];
+    box-shadow: var(--shadow-raised);
 
-    if (!lessons.length) {
-        wrapper.appendChild(
-            createElement(
-                'div',
-                'empty-state',
-                `
-                    <div class="empty-state-icon">▦</div>
-                    <h3>Уроков нет</h3>
-                    <p>Для этого дня пока не добавлено расписание.</p>
-                `
-            )
-        );
-
-        return wrapper;
-    }
-
-    const list = createElement('div', 'lesson-list');
-
-    lessons.forEach((subject, index) => {
-        const isBreak = subject === 'Прогулка / обед';
-
-        const card = createElement(
-            'button',
-            `lesson-card ${isBreak ? 'lesson-break' : ''}`,
-            `
-                <span class="lesson-number">
-                    ${String(index + 1).padStart(2, '0')}
-                </span>
-
-                <span class="lesson-content">
-                    <strong>${escapeHTML(subject)}</strong>
-                    <small>
-                        ${isBreak ? 'Перерыв' : 'Открыть предмет'}
-                    </small>
-                </span>
-
-                <span class="lesson-arrow">›</span>
-            `
-        );
-
-        card.type = 'button';
-
-        if (!isBreak) {
-            card.addEventListener('click', () => {
-                openSubject(subject);
-            });
-        } else {
-            card.disabled = true;
-        }
-
-        list.appendChild(card);
-    });
-
-    wrapper.appendChild(list);
-
-    return wrapper;
+    transition:
+        transform 0.18s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
-/* ============================================================
-   09. SUBJECT DETAILS
-   ============================================================ */
-
-function openSubject(subject) {
-    const grades = state.grades
-        .filter(item => item.subject === subject)
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-    const tasks = state.homework
-        .filter(item => item.subject === subject)
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">ПРЕДМЕТ</p>
-                <h2 id="modalTitle">${escapeHTML(subject)}</h2>
-            </div>
-            <button class="modal-close" data-close-modal aria-label="Закрыть">×</button>
-        </div>
-
-        <div class="subject-summary">
-            <div class="subject-stat">
-                <span>Средний балл</span>
-                <strong>
-                    ${grades.length
-                        ? getAverage(grades).toFixed(2)
-                        : '—'}
-                </strong>
-            </div>
-
-            <div class="subject-stat">
-                <span>Оценок</span>
-                <strong>${grades.length}</strong>
-            </div>
-
-            <div class="subject-stat">
-                <span>Заданий</span>
-                <strong>${tasks.length}</strong>
-            </div>
-        </div>
-
-        <div class="modal-section">
-            <h3>Последние оценки</h3>
-
-            ${grades.length
-                ? grades.slice(0, 5).map(grade => `
-                    <div class="mini-list-row">
-                        <strong class="grade-number grade-${grade.value}">
-                            ${grade.value}
-                        </strong>
-                        <span>${formatDate(grade.date)}</span>
-                    </div>
-                `).join('')
-                : '<p class="muted">Оценок пока нет.</p>'}
-        </div>
-
-        <div class="modal-section">
-            <h3>Домашние задания</h3>
-
-            ${tasks.length
-                ? tasks.slice(0, 5).map(task => `
-                    <div class="mini-list-row">
-                        <span>${escapeHTML(task.title)}</span>
-                        <span>${task.done ? 'Выполнено' : formatDate(task.date)}</span>
-                    </div>
-                `).join('')
-                : '<p class="muted">Заданий пока нет.</p>'}
-        </div>
-
-        <div class="modal-actions modal-actions-column">
-            <button class="primary-button"
-                    data-add-grade="${escapeHTML(subject)}">
-                + Добавить оценку
-            </button>
-
-            <button class="secondary-button"
-                    data-add-homework="${escapeHTML(subject)}">
-                + Добавить домашнее задание
-            </button>
-        </div>
-    `);
+.icon-button:active {
+    transform: scale(0.93);
+    box-shadow: var(--shadow-inset);
 }
 
-/* ============================================================
-   10. GRADES
-   ============================================================ */
-
-function renderGrades() {
-    const screen = createElement('section', 'screen grades-screen');
-
-    screen.innerHTML = `
-        <div class="screen-heading">
-            <div>
-                <p class="eyebrow">УЧЕБНЫЕ РЕЗУЛЬТАТЫ</p>
-                <h1>Оценки</h1>
-                <p class="screen-subtitle">История твоих результатов</p>
-            </div>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <span>Средний балл</span>
-                <strong>${state.grades.length
-                    ? getAverage().toFixed(2)
-                    : '—'}</strong>
-            </div>
-
-            <div class="stat-card">
-                <span>Всего оценок</span>
-                <strong>${state.grades.length}</strong>
-            </div>
-        </div>
-
-        <div class="section-heading">
-            <h2>История</h2>
-
-            <button class="text-button" id="addGradeBtn">
-                + Добавить
-            </button>
-        </div>
-
-        <div class="filter-row">
-            <select id="gradeSubjectFilter" aria-label="Фильтр по предмету">
-                <option value="">Все предметы</option>
-                ${getSubjectNames().map(subject => `
-                    <option value="${escapeHTML(subject)}">
-                        ${escapeHTML(subject)}
-                    </option>
-                `).join('')}
-            </select>
-
-            <select id="gradeSort" aria-label="Сортировка оценок">
-                <option value="date-desc">Сначала новые</option>
-                <option value="date-asc">Сначала старые</option>
-                <option value="grade-desc">По убыванию оценки</option>
-                <option value="grade-asc">По возрастанию оценки</option>
-            </select>
-        </div>
-
-        <div id="gradeList" class="grade-list"></div>
-    `;
-
-    renderGradeList(screen);
-
-    return screen;
+.icon-button svg {
+    width: 20px;
+    height: 20px;
 }
 
-function renderGradeList(parent = $('#main')) {
-    if (!parent) return;
-
-    const container = $('#gradeList', parent);
-    if (!container) return;
-
-    const filter = $('#gradeSubjectFilter', parent)?.value || '';
-    const sort = $('#gradeSort', parent)?.value || 'date-desc';
-
-    let grades = [...state.grades];
-
-    if (filter) {
-        grades = grades.filter(
-            grade => grade.subject === filter
-        );
-    }
-
-    const sorts = {
-        'date-desc': (a, b) => b.date.localeCompare(a.date),
-        'date-asc': (a, b) => a.date.localeCompare(b.date),
-        'grade-desc': (a, b) => b.value - a.value,
-        'grade-asc': (a, b) => a.value - b.value
-    };
-
-    grades.sort(sorts[sort] || sorts['date-desc']);
-
-    container.innerHTML = '';
-
-    if (!grades.length) {
-        container.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-state-icon">✦</div>
-                <h3>Оценок пока нет</h3>
-                <p>Добавь первую оценку, чтобы начать историю результатов.</p>
-                <button class="primary-button" id="emptyAddGrade">
-                    Добавить оценку
-                </button>
-            </div>
-        `;
-
-        return;
-    }
-
-    grades.forEach(grade => {
-        const item = createElement(
-            'article',
-            'grade-card',
-            `
-                <div class="grade-card-number grade-${grade.value}">
-                    ${grade.value}
-                </div>
-
-                <div class="grade-card-info">
-                    <strong>${escapeHTML(grade.subject)}</strong>
-                    <span>${formatDate(grade.date)}</span>
-                    ${grade.comment
-                        ? `<small>${escapeHTML(grade.comment)}</small>`
-                        : ''}
-                </div>
-
-                <div class="grade-card-actions">
-                    <button class="icon-button"
-                            data-edit-grade="${grade.id}"
-                            aria-label="Редактировать оценку">✎</button>
-
-                    <button class="icon-button"
-                            data-delete-grade="${grade.id}"
-                            aria-label="Удалить оценку">×</button>
-                </div>
-            `
-        );
-
-        container.appendChild(item);
-    });
+.notification-button {
+    position: relative;
 }
 
-function openGradeForm(existing = null, presetSubject = '') {
-    const grade = existing || {
-        id: '',
-        subject: presetSubject,
-        value: 5,
-        date: todayISO(),
-        comment: ''
-    };
+.notification-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
 
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">УЧЕБНЫЕ РЕЗУЛЬТАТЫ</p>
-                <h2 id="modalTitle">
-                    ${existing ? 'Изменить оценку' : 'Новая оценка'}
-                </h2>
-            </div>
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
+    width: 8px;
+    height: 8px;
 
-        <form id="gradeForm" class="app-form">
-            <label>
-                Предмет
-                <select name="subject" required>
-                    <option value="">Выбери предмет</option>
-                    ${getSubjectNames().map(subject => `
-                        <option value="${escapeHTML(subject)}"
-                            ${subject === grade.subject ? 'selected' : ''}>
-                            ${escapeHTML(subject)}
-                        </option>
-                    `).join('')}
-                </select>
-            </label>
-
-            <label>
-                Оценка
-                <select name="value" required>
-                    ${[2, 3, 4, 5].map(value => `
-                        <option value="${value}"
-                            ${Number(grade.value) === value ? 'selected' : ''}>
-                            ${value}
-                        </option>
-                    `).join('')}
-                </select>
-            </label>
-
-            <label>
-                Дата
-                <input type="date" name="date"
-                       value="${escapeHTML(grade.date)}" required>
-            </label>
-
-            <label>
-                Комментарий
-                <textarea name="comment"
-                    placeholder="Необязательно">${escapeHTML(grade.comment || '')}</textarea>
-            </label>
-
-            <button class="primary-button" type="submit">
-                ${existing ? 'Сохранить изменения' : 'Добавить оценку'}
-            </button>
-        </form>
-    `);
-
-    $('#gradeForm').addEventListener('submit', event => {
-        event.preventDefault();
-
-        const form = new FormData(event.currentTarget);
-
-        const subject = String(form.get('subject') || '').trim();
-        const value = Number(form.get('value'));
-        const date = String(form.get('date') || '');
-
-        if (!subject || ![2, 3, 4, 5].includes(value) || !date) {
-            showToast('Проверь заполнение формы');
-            return;
-        }
-
-        if (existing) {
-            const index = state.grades.findIndex(
-                item => item.id === existing.id
-            );
-
-            if (index !== -1) {
-                state.grades[index] = {
-                    ...state.grades[index],
-                    subject,
-                    value,
-                    date,
-                    comment: String(form.get('comment') || '').trim()
-                };
-            }
-        } else {
-            state.grades.push({
-                id: uid(),
-                subject,
-                value,
-                date,
-                comment: String(form.get('comment') || '').trim(),
-                createdAt: Date.now()
-            });
-
-            if (value === 5) {
-                addXP(SOS.xp.excellentGrade, 'За отличную оценку');
-            }
-
-            addNotification(
-                'Добавлена оценка',
-                `${subject}: ${value}`,
-                'grade'
-            );
-        }
-
-        checkAchievements();
-        saveData();
-        closeModal();
-        renderCurrentScreen();
-
-        showToast(existing ? 'Оценка обновлена' : 'Оценка добавлена');
-    });
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--surface);
 }
 
-/* ============================================================
-   11. HOMEWORK
-   ============================================================ */
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-function openHomeworkForm(existing = null, presetSubject = '') {
-    const task = existing || {
-        id: '',
-        subject: presetSubject,
-        title: '',
-        description: '',
-        date: todayISO(),
-        done: false
-    };
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
 
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">УЧЕБНЫЕ ЗАДАЧИ</p>
-                <h2 id="modalTitle">
-                    ${existing ? 'Изменить задание' : 'Новое задание'}
-                </h2>
-            </div>
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
+    border-radius: 15px;
+    background: var(--surface-raised);
+    color: var(--text);
 
-        <form id="homeworkForm" class="app-form">
-            <label>
-                Предмет
-                <select name="subject" required>
-                    <option value="">Выбери предмет</option>
-                    ${getSubjectNames().map(subject => `
-                        <option value="${escapeHTML(subject)}"
-                            ${subject === task.subject ? 'selected' : ''}>
-                            ${escapeHTML(subject)}
-                        </option>
-                    `).join('')}
-                </select>
-            </label>
+    box-shadow: var(--shadow-raised);
 
-            <label>
-                Задание
-                <input name="title"
-                       value="${escapeHTML(task.title)}"
-                       placeholder="Например, упражнения 12–15"
-                       required maxlength="120">
-            </label>
-
-            <label>
-                Подробности
-                <textarea name="description"
-                    placeholder="Дополнительная информация">${escapeHTML(task.description || '')}</textarea>
-            </label>
-
-            <label>
-                Срок выполнения
-                <input type="date" name="date"
-                       value="${escapeHTML(task.date)}" required>
-            </label>
-
-            <button class="primary-button" type="submit">
-                ${existing ? 'Сохранить изменения' : 'Добавить задание'}
-            </button>
-        </form>
-    `);
-
-    $('#homeworkForm').addEventListener('submit', event => {
-        event.preventDefault();
-
-        const form = new FormData(event.currentTarget);
-
-        const subject = String(form.get('subject') || '').trim();
-        const title = String(form.get('title') || '').trim();
-        const date = String(form.get('date') || '');
-
-        if (!subject || !title || !date) {
-            showToast('Заполни обязательные поля');
-            return;
-        }
-
-        if (existing) {
-            const index = state.homework.findIndex(
-                item => item.id === existing.id
-            );
-
-            if (index !== -1) {
-                state.homework[index] = {
-                    ...state.homework[index],
-                    subject,
-                    title,
-                    description: String(form.get('description') || '').trim(),
-                    date
-                };
-            }
-        } else {
-            state.homework.push({
-                id: uid(),
-                subject,
-                title,
-                description: String(form.get('description') || '').trim(),
-                date,
-                done: false,
-                rewardClaimed: false,
-                createdAt: Date.now()
-            });
-
-            addNotification(
-                'Новое домашнее задание',
-                `${subject}: ${title}`,
-                'homework'
-            );
-        }
-
-        saveData();
-        closeModal();
-        renderCurrentScreen();
-
-        showToast(existing ? 'Задание обновлено' : 'Задание добавлено');
-    });
+    font-weight: 750;
 }
 
-function toggleHomework(id) {
-    const task = state.homework.find(item => item.id === id);
-
-    if (!task) return;
-
-    task.done = !task.done;
-
-    if (task.done && !task.rewardClaimed) {
-        task.rewardClaimed = true;
-        addXP(SOS.xp.homework, 'За выполнение домашнего задания');
-
-        addNotification(
-            'Задание выполнено',
-            `${task.title}: получено ${SOS.xp.homework} XP`,
-            'homework'
-        );
-    }
-
-    saveData();
-    checkAchievements();
-    renderCurrentScreen();
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-function renderHomeworkList(tasks) {
-    if (!tasks.length) {
-        return `
-            <div class="empty-state compact">
-                <h3>Заданий пока нет</h3>
-                <p>Добавь домашнюю работу, чтобы отслеживать прогресс.</p>
-            </div>
-        `;
-    }
+/* -------------------- 5. NEUMORPHIC CARDS -------------------- */
 
-    return tasks.map(task => `
-        <article class="homework-card ${task.done ? 'completed' : ''}">
-            <label class="homework-check">
-                <input type="checkbox"
-                    data-toggle-homework="${task.id}"
-                    ${task.done ? 'checked' : ''}>
-                <span class="custom-checkbox"></span>
-            </label>
-
-            <div class="homework-info">
-                <strong>${escapeHTML(task.title)}</strong>
-                <span>${escapeHTML(task.subject)}</span>
-                <small>${formatDate(task.date)}</small>
-
-                ${task.description
-                    ? `<p>${escapeHTML(task.description)}</p>`
-                    : ''}
-            </div>
-
-            <div class="homework-actions">
-                <button class="icon-button"
-                    data-edit-homework="${task.id}"
-                    aria-label="Изменить задание">✎</button>
-
-                <button class="icon-button"
-                    data-delete-homework="${task.id}"
-                    aria-label="Удалить задание">×</button>
-            </div>
-        </article>
-    `).join('');
+.card {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
 }
 
-/* ============================================================
-   12. XP AND LEVELS
-   ============================================================ */
-
-function addXP(amount, reason = '') {
-    const value = Math.max(0, Number(amount) || 0);
-
-    if (!value) return;
-
-    const previousLevel = getLevel().level;
-
-    state.xp += value;
-
-    const currentLevel = getLevel().level;
-
-    if (currentLevel > previousLevel) {
-        addNotification(
-            'Новый уровень!',
-            `Ты достиг уровня ${currentLevel}: ${currentLevel ? getLevel().name : ''}`,
-            'level'
-        );
-
-        showToast(`Новый уровень — ${currentLevel}!`);
-    }
-
-    if (reason) {
-        console.info(`School OS: +${value} XP — ${reason}`);
-    }
-
-    saveData();
+.card-soft {
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-inset);
 }
 
-function renderXPCard() {
-    const level = getLevel();
-
-    return `
-        <div class="xp-card">
-            <div class="xp-card-top">
-                <div>
-                    <span class="muted">ТВОЙ УРОВЕНЬ</span>
-                    <h3>${level.level} · ${escapeHTML(level.name)}</h3>
-                </div>
-
-                <strong>${state.xp} XP</strong>
-            </div>
-
-            <div class="progress-track">
-                <div class="progress-fill"
-                     style="width:${level.progress}%"></div>
-            </div>
-
-            <div class="xp-card-bottom">
-                <span>${level.progress.toFixed(0)}%</span>
-                <span>
-                    ${level.next
-                        ? `${level.remaining} XP до следующего уровня`
-                        : 'Максимальный уровень'}
-                </span>
-            </div>
-        </div>
-    `;
+.card + .card {
+    margin-top: 13px;
 }
 
-/* ============================================================
-   13. ACHIEVEMENTS
-   ============================================================ */
-
-function checkAchievements() {
-    const totalGrades = state.grades.length;
-
-    const completedTasks = state.homework.filter(
-        task => task.done
-    ).length;
-
-    const uniqueSubjects = new Set(
-        state.grades.map(grade => grade.subject)
-    ).size;
-
-    const average = getAverage();
-
-    const progress = {
-        first_grade: totalGrades,
-        first_homework: completedTasks,
-        five_grades: totalGrades,
-        ten_homeworks: completedTasks,
-        excellent_average:
-            totalGrades >= 5 && average >= 4.5 ? 5 : 0,
-        twenty_grades: totalGrades,
-        all_subjects: uniqueSubjects
-    };
-
-    state.achievements.forEach(achievement => {
-        achievement.progress = Math.min(
-            achievement.target,
-            progress[achievement.id] || 0
-        );
-
-        if (
-            !achievement.unlocked &&
-            achievement.progress >= achievement.target
-        ) {
-            achievement.unlocked = true;
-            achievement.unlockedAt = new Date().toISOString();
-
-            addNotification(
-                'Новое достижение',
-                achievement.title,
-                'achievement'
-            );
-
-            showToast(`Достижение: ${achievement.title}`);
-        }
-    });
-
-    saveData();
+.card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
 }
 
-function renderAchievements() {
-    const achievements = state.achievements;
-
-    return `
-        <div class="achievement-list">
-            ${achievements.map(item => `
-                <article class="achievement-card
-                    ${item.unlocked ? 'unlocked' : 'locked'}
-                    rarity-${item.rarity.toLowerCase()}">
-
-                    <div class="achievement-icon">
-                        ${escapeHTML(item.icon)}
-                    </div>
-
-                    <div class="achievement-info">
-                        <div class="achievement-title-row">
-                            <strong>${escapeHTML(item.title)}</strong>
-                            <span>${escapeHTML(item.rarity)}</span>
-                        </div>
-
-                        <p>${escapeHTML(item.description)}</p>
-
-                        <small>${escapeHTML(item.condition)}</small>
-
-                        <div class="progress-track">
-                            <div class="progress-fill"
-                                style="width:${item.target
-                                    ? (item.progress / item.target) * 100
-                                    : 0}%"></div>
-                        </div>
-
-                        <small>
-                            ${item.unlocked
-                                ? 'Получено'
-                                : `${item.progress} / ${item.target}`}
-                        </small>
-                    </div>
-                </article>
-            `).join('')}
-        </div>
-    `;
+.card-description {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
-/* ============================================================
-   14. ANALYTICS
-   ============================================================ */
-
-function renderAnalytics() {
-    const screen = createElement('section', 'screen analytics-screen');
-
-    const average = getAverage();
-    const level = getLevel();
-
-    screen.innerHTML = `
-        <div class="screen-heading">
-            <div>
-                <p class="eyebrow">ТВОЙ ПРОГРЕСС</p>
-                <h1>Аналитика</h1>
-                <p class="screen-subtitle">Учебная статистика</p>
-            </div>
-        </div>
-
-        <div class="analytics-overview">
-            <div class="average-gauge-card">
-                <h2>Средний балл</h2>
-
-                ${renderGauge(average)}
-
-                <p>
-                    ${state.grades.length
-                        ? `${state.grades.length} оценок`
-                        : 'Добавь оценки для расчёта'}
-                </p>
-            </div>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <span>Всего оценок</span>
-                <strong>${state.grades.length}</strong>
-            </div>
-
-            <div class="stat-card">
-                <span>Выполнено ДЗ</span>
-                <strong>
-                    ${state.homework.filter(task => task.done).length}
-                </strong>
-            </div>
-
-            <div class="stat-card">
-                <span>Накоплено XP</span>
-                <strong>${state.xp}</strong>
-            </div>
-
-            <div class="stat-card">
-                <span>Уровень</span>
-                <strong>${level.level}</strong>
-            </div>
-        </div>
-
-        <section class="analytics-section">
-            <div class="section-heading">
-                <h2>Динамика оценок</h2>
-
-                <select id="analyticsPeriod">
-                    <option value="all">Всё время</option>
-                    <option value="30">30 дней</option>
-                    <option value="90">90 дней</option>
-                    <option value="180">180 дней</option>
-                </select>
-            </div>
-
-            <div id="gradeDynamics" class="chart-container">
-                ${renderDynamicsChart('all')}
-            </div>
-        </section>
-
-        <section class="analytics-section">
-            <div class="section-heading">
-                <h2>Предметы</h2>
-            </div>
-
-            <div class="subject-analytics-list">
-                ${renderSubjectAnalytics()}
-            </div>
-        </section>
-
-        <section class="analytics-section">
-            <div class="section-heading">
-                <h2>Достижения</h2>
-                <span class="muted">
-                    ${state.achievements.filter(item => item.unlocked).length}
-                    получено
-                </span>
-            </div>
-
-            ${renderAchievements()}
-        </section>
-    `;
-
-    return screen;
+.card:active {
+    transition: transform 0.16s ease;
 }
 
-function renderGauge(average) {
-    const value = Math.max(0, Math.min(5, average));
-    const percent = value / 5;
+/* -------------------- 6. BUTTONS -------------------- */
 
-    const circumference = Math.PI * 100;
-    const offset = circumference * (1 - percent);
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 
-    return `
-        <div class="gauge-wrapper">
-            <svg viewBox="0 0 220 130"
-                 class="average-gauge"
-                 role="img"
-                 aria-label="Средний балл ${value.toFixed(2)} из 5">
+    min-height: 47px;
+    padding: 0 19px;
 
-                <defs>
-                    <linearGradient id="gaugeGradient"
-                        x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#e85b54"/>
-                        <stop offset="35%" stop-color="#f0a34b"/>
-                        <stop offset="65%" stop-color="#b8d98b"/>
-                        <stop offset="100%" stop-color="#347d52"/>
-                    </linearGradient>
-                </defs>
+    border: 1px solid var(--border);
+    border-radius: 16px;
 
-                <path
-                    d="M 10 110 A 100 100 0 0 1 210 110"
-                    fill="none"
-                    stroke="currentColor"
-                    opacity=".12"
-                    stroke-width="16"
-                    stroke-linecap="round"/>
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
 
-                <path
-                    d="M 10 110 A 100 100 0 0 1 210 110"
-                    fill="none"
-                    stroke="url(#gaugeGradient)"
-                    stroke-width="16"
-                    stroke-linecap="round"
-                    stroke-dasharray="${circumference}"
-                    stroke-dashoffset="${offset}"
-                    class="gauge-progress"/>
+    font-size: 14px;
+    font-weight: 700;
 
-                <text x="110" y="94"
-                    text-anchor="middle"
-                    class="gauge-value">
-                    ${value.toFixed(2)}
-                </text>
-
-                <text x="110" y="115"
-                    text-anchor="middle"
-                    class="gauge-caption">
-                    ИЗ 5.00
-                </text>
-            </svg>
-        </div>
-    `;
+    transition:
+        transform 0.18s ease,
+        filter 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-function renderDynamicsChart(period = 'all') {
-    let grades = [...state.grades];
-
-    if (period !== 'all') {
-        const cutoff = new Date();
-
-        cutoff.setDate(
-            cutoff.getDate() - Number(period)
-        );
-
-        grades = grades.filter(
-            grade => new Date(grade.date) >= cutoff
-        );
-    }
-
-    grades.sort((a, b) => a.date.localeCompare(b.date));
-
-    if (!grades.length) {
-        return `
-            <div class="empty-state compact">
-                <p>Недостаточно данных для графика.</p>
-            </div>
-        `;
-    }
-
-    const grouped = {};
-
-    grades.forEach(grade => {
-        if (!grouped[grade.date]) {
-            grouped[grade.date] = [];
-        }
-
-        grouped[grade.date].push(Number(grade.value));
-    });
-
-    const points = Object.entries(grouped).map(
-        ([date, values]) => ({
-            date,
-            average: values.reduce((a, b) => a + b, 0) / values.length
-        })
-    );
-
-    const width = 600;
-    const height = 220;
-    const padding = 35;
-
-    const chartWidth = width - padding * 2;
-    const chartHeight = height - padding * 2;
-
-    const xStep = points.length > 1
-        ? chartWidth / (points.length - 1)
-        : 0;
-
-    const coordinates = points.map((point, index) => ({
-        x: padding + index * xStep,
-        y: padding + chartHeight -
-            ((point.average - 2) / 3) * chartHeight
-    }));
-
-    const path = coordinates.map((point, index) =>
-        `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
-    ).join(' ');
-
-    const dots = coordinates.map(point => `
-        <circle cx="${point.x}" cy="${point.y}" r="4"
-            class="chart-point"/>
-    `).join('');
-
-    return `
-        <svg viewBox="0 0 ${width} ${height}"
-             class="dynamics-chart"
-             role="img"
-             aria-label="График изменения среднего балла">
-
-            ${[2, 3, 4, 5].map(value => {
-                const y = padding + chartHeight -
-                    ((value - 2) / 3) * chartHeight;
-
-                return `
-                    <line x1="${padding}" y1="${y}"
-                          x2="${width - padding}" y2="${y}"
-                          class="chart-grid-line"/>
-
-                    <text x="12" y="${y + 4}"
-                          class="chart-axis-label">${value}</text>
-                `;
-            }).join('')}
-
-            <path d="${path}"
-                fill="none"
-                class="chart-line"
-                stroke-linecap="round"
-                stroke-linejoin="round"/>
-
-            ${dots}
-        </svg>
-
-        <div class="chart-caption">
-            <span>${formatDate(points[0].date)}</span>
-            <span>${formatDate(points[points.length - 1].date)}</span>
-        </div>
-    `;
+.btn:active {
+    transform: scale(0.97);
+    box-shadow: var(--shadow-inset);
 }
 
-function renderSubjectAnalytics() {
-    const subjects = getSubjectNames();
-
-    if (!subjects.length) {
-        return `
-            <div class="empty-state compact">
-                <p>Предметная статистика появится после добавления оценок.</p>
-            </div>
-        `;
-    }
-
-    return subjects.map(subject => {
-        const grades = state.grades.filter(
-            grade => grade.subject === subject
-        );
-
-        const average = getAverage(grades);
-
-        return `
-            <button class="subject-analytics-card"
-                data-subject-analytics="${escapeHTML(subject)}">
-
-                <div class="subject-analytics-info">
-                    <strong>${escapeHTML(subject)}</strong>
-                    <span>${grades.length} оценок</span>
-                </div>
-
-                <div class="subject-analytics-score">
-                    <strong>${grades.length ? average.toFixed(2) : '—'}</strong>
-                    <span>/ 5</span>
-                </div>
-            </button>
-        `;
-    }).join('');
+.btn-primary {
+    color: #fff;
+    background: var(--accent);
+    border-color: transparent;
+    box-shadow:
+        0 7px 18px rgba(var(--accent-rgb), 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-function openSubjectAnalytics(subject) {
-    const grades = state.grades
-        .filter(grade => grade.subject === subject)
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-    const average = getAverage(grades);
-
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">СТАТИСТИКА ПРЕДМЕТА</p>
-                <h2 id="modalTitle">${escapeHTML(subject)}</h2>
-            </div>
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <span>Средний балл</span>
-                <strong>${grades.length ? average.toFixed(2) : '—'}</strong>
-            </div>
-
-            <div class="stat-card">
-                <span>Оценок</span>
-                <strong>${grades.length}</strong>
-            </div>
-        </div>
-
-        <div class="modal-section">
-            <h3>История оценок</h3>
-
-            ${grades.length
-                ? grades.slice().reverse().map(grade => `
-                    <div class="mini-list-row">
-                        <strong class="grade-number grade-${grade.value}">
-                            ${grade.value}
-                        </strong>
-                        <span>${formatDate(grade.date)}</span>
-                    </div>
-                `).join('')
-                : '<p class="muted">Пока нет оценок по этому предмету.</p>'}
-        </div>
-    `);
+.btn-secondary {
+    background: var(--surface-raised);
 }
 
-/* ============================================================
-   15. PROFILE
-   ============================================================ */
-
-function renderProfile() {
-    const screen = createElement('section', 'screen profile-screen');
-
-    const profile = state.profile;
-    const level = getLevel();
-
-    screen.innerHTML = `
-        <div class="screen-heading">
-            <div>
-                <p class="eyebrow">ТВОЙ АККАУНТ</p>
-                <h1>Профиль</h1>
-            </div>
-
-            <button class="text-button" id="editProfileBtn">
-                Изменить
-            </button>
-        </div>
-
-        <section class="profile-card">
-            <div class="profile-avatar-large">
-                ${escapeHTML(getInitials())}
-            </div>
-
-            <div class="profile-name">
-                <h2>
-                    ${escapeHTML(profile.firstName || 'Имя')}
-                    ${escapeHTML(profile.lastName || '')}
-                </h2>
-
-                <p>
-                    ${escapeHTML(profile.className || 'Класс не указан')}
-                    · ${escapeHTML(profile.schoolYear || '')}
-                </p>
-
-                ${profile.specialization
-                    ? `<span>${escapeHTML(profile.specialization)}</span>`
-                    : ''}
-            </div>
-        </section>
-
-        ${renderXPCard()}
-
-        <section class="profile-section">
-            <div class="section-heading">
-                <h2>Учебная статистика</h2>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <span>Средний балл</span>
-                    <strong>
-                        ${state.grades.length
-                            ? getAverage().toFixed(2)
-                            : '—'}
-                    </strong>
-                </div>
-
-                <div class="stat-card">
-                    <span>Оценок</span>
-                    <strong>${state.grades.length}</strong>
-                </div>
-
-                <div class="stat-card">
-                    <span>Выполнено ДЗ</span>
-                    <strong>
-                        ${state.homework.filter(item => item.done).length}
-                    </strong>
-                </div>
-
-                <div class="stat-card">
-                    <span>Достижения</span>
-                    <strong>
-                        ${state.achievements.filter(item => item.unlocked).length}
-                    </strong>
-                </div>
-            </div>
-        </section>
-
-        <section class="profile-section">
-            <div class="section-heading">
-                <h2>Достижения</h2>
-            </div>
-
-            ${renderAchievements()}
-        </section>
-
-        <section class="profile-section">
-            <div class="section-heading">
-                <h2>Домашние задания</h2>
-
-                <button class="text-button" id="addHomeworkBtn">
-                    + Добавить
-                </button>
-            </div>
-
-            <div class="homework-list">
-                ${renderHomeworkList(
-                    [...state.homework].sort((a, b) =>
-                        a.date.localeCompare(b.date)
-                    )
-                )}
-            </div>
-        </section>
-    `;
-
-    return screen;
+.btn-danger {
+    color: var(--danger);
 }
 
-function openProfileForm() {
-    const profile = state.profile;
-
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">ЛИЧНЫЕ ДАННЫЕ</p>
-                <h2 id="modalTitle">Редактировать профиль</h2>
-            </div>
-
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <form id="profileForm" class="app-form">
-            <label>
-                Имя
-                <input name="firstName"
-                    value="${escapeHTML(profile.firstName)}"
-                    required maxlength="40">
-            </label>
-
-            <label>
-                Фамилия
-                <input name="lastName"
-                    value="${escapeHTML(profile.lastName)}"
-                    required maxlength="40">
-            </label>
-
-            <label>
-                Класс
-                <input name="className"
-                    value="${escapeHTML(profile.className)}"
-                    placeholder="Например, 8 класс" required>
-            </label>
-
-            <label>
-                Учебный год
-                <input name="schoolYear"
-                    value="${escapeHTML(profile.schoolYear)}"
-                    required>
-            </label>
-
-            <label>
-                Специализация
-                <input name="specialization"
-                    value="${escapeHTML(profile.specialization)}"
-                    placeholder="Необязательно">
-            </label>
-
-            <button class="primary-button" type="submit">
-                Сохранить профиль
-            </button>
-        </form>
-    `);
-
-    $('#profileForm').addEventListener('submit', event => {
-        event.preventDefault();
-
-        const form = new FormData(event.currentTarget);
-
-        state.profile = {
-            ...state.profile,
-            firstName: String(form.get('firstName') || '').trim(),
-            lastName: String(form.get('lastName') || '').trim(),
-            className: String(form.get('className') || '').trim(),
-            schoolYear: String(form.get('schoolYear') || '').trim(),
-            specialization: String(form.get('specialization') || '').trim()
-        };
-
-        saveData();
-        closeModal();
-        updateProfileHeader();
-        renderCurrentScreen();
-
-        showToast('Профиль обновлён');
-    });
+.btn-block {
+    width: 100%;
 }
 
-function updateProfileHeader() {
-    setText('#avatarInitials', getInitials());
-    setText('#drawerAvatar', getInitials());
-
-    setText(
-        '#drawerUserName',
-        `${state.profile.firstName} ${state.profile.lastName}`.trim() || 'Пользователь'
-    );
-
-    setText(
-        '#drawerUserClass',
-        state.profile.className || 'Класс не указан'
-    );
+.btn-small {
+    min-height: 37px;
+    padding-inline: 13px;
+    border-radius: 12px;
+    font-size: 12px;
 }
 
-/* ============================================================
-   16. MODAL SYSTEM
-   ============================================================ */
+/* -------------------- 7. BOTTOM NAVIGATION -------------------- */
 
-function openModal(content) {
-    const layer = $('#modalLayer');
-    const modal = $('#modal');
+.bottom-nav {
+    position: fixed;
+    z-index: 100;
 
-    if (!layer || !modal) return;
+    left: 50%;
+    bottom: calc(12px + var(--safe-bottom));
+    transform: translateX(-50%);
 
-    modal.innerHTML = content;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
 
-    layer.hidden = false;
-    layer.classList.add('modal-open');
+    width: min(440px, calc(100% - 28px));
+    height: var(--nav-height);
 
-    document.body.classList.add('modal-active');
+    padding: 7px;
 
-    requestAnimationFrame(() => {
-        modal.classList.add('modal-visible');
-    });
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    background: color-mix(in srgb, var(--surface) 91%, transparent);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 var(--shadow-light);
 }
 
-function closeModal() {
-    const layer = $('#modalLayer');
-    const modal = $('#modal');
+.nav-indicator {
+    position: absolute;
+    top: 7px;
+    left: 7px;
 
-    if (!layer || !modal) return;
+    width: calc((100% - 14px) / 4);
+    height: calc(100% - 14px);
 
-    modal.classList.remove('modal-visible');
-    layer.classList.remove('modal-open');
+    border-radius: 19px;
+    background: var(--surface-raised);
 
-    document.body.classList.remove('modal-active');
+    box-shadow:
+        var(--shadow-raised),
+        inset 0 1px 0 var(--shadow-light);
 
-    setTimeout(() => {
-        layer.hidden = true;
-        modal.innerHTML = '';
-    }, state.settings.reducedMotion ? 0 : 220);
+    transform: translateX(calc(var(--active-index, 0) * 100%));
+
+    transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.3s ease;
+
+    pointer-events: none;
 }
 
-/* ============================================================
-   17. DRAWER
-   ============================================================ */
+.nav-item {
+    position: relative;
+    z-index: 1;
 
-function openDrawer() {
-    const drawer = $('#drawer');
-    const scrim = $('#scrim');
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
 
-    if (!drawer || !scrim) return;
+    height: 100%;
+    min-width: 0;
 
-    drawer.classList.add('drawer-open');
-    scrim.classList.add('scrim-visible');
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 17px;
 
-    drawer.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('drawer-active');
+    color: var(--text-muted);
+    background: transparent;
+
+    font-size: 10px;
+    font-weight: 650;
+
+    transition: color 0.25s ease;
 }
 
-function closeDrawer() {
-    const drawer = $('#drawer');
-    const scrim = $('#scrim');
-
-    if (!drawer || !scrim) return;
-
-    drawer.classList.remove('drawer-open');
-    scrim.classList.remove('scrim-visible');
-
-    drawer.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('drawer-active');
+.nav-item svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.8;
 }
 
-/* ============================================================
-   18. SETTINGS
-   ============================================================ */
-
-function renderSettings() {
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</p>
-                <h2 id="modalTitle">Настройки</h2>
-            </div>
-
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <div class="settings-section">
-            <h3>Внешний вид</h3>
-
-            <div class="theme-options">
-                ${Object.entries(SOS.themes).map(([key, theme]) => `
-                    <button class="theme-option
-                        ${state.settings.theme === key ? 'selected' : ''}"
-                        data-theme="${key}">
-
-                        <span class="theme-preview theme-${key}"></span>
-                        <strong>${theme.name}</strong>
-                        ${state.settings.theme === key ? '<span>✓</span>' : ''}
-                    </button>
-                `).join('')}
-            </div>
-
-            <label class="settings-row">
-                <span>Акцентный цвет</span>
-                <input type="color" id="accentPicker"
-                    value="${escapeHTML(state.settings.accent)}">
-            </label>
-        </div>
-
-        <div class="settings-section">
-            <h3>Календарь</h3>
-
-            <label class="settings-row">
-                <span>Режим отображения</span>
-
-                <select id="calendarModeSetting">
-                    <option value="weekdays"
-                        ${state.settings.calendarMode === 'weekdays' ? 'selected' : ''}>
-                        Дни недели
-                    </option>
-
-                    <option value="dates"
-                        ${state.settings.calendarMode === 'dates' ? 'selected' : ''}>
-                        Даты
-                    </option>
-                </select>
-            </label>
-        </div>
-
-        <div class="settings-section">
-            <h3>Уведомления</h3>
-
-            <label class="settings-row">
-                <span>Внутренние уведомления</span>
-                <input type="checkbox" id="notificationsSetting"
-                    ${state.settings.notifications ? 'checked' : ''}>
-            </label>
-        </div>
-
-        <div class="settings-section">
-            <h3>Доступность</h3>
-
-            <label class="settings-row">
-                <span>Уменьшить анимацию</span>
-                <input type="checkbox" id="motionSetting"
-                    ${state.settings.reducedMotion ? 'checked' : ''}>
-            </label>
-        </div>
-
-        <div class="settings-section">
-            <h3>Данные</h3>
-
-            <div class="settings-actions">
-                <button class="secondary-button" id="exportDataBtn">
-                    Экспортировать данные
-                </button>
-
-                <button class="secondary-button" id="importDataBtn">
-                    Импортировать данные
-                </button>
-            </div>
-
-            <p class="muted small">
-                Данные сохраняются на этом устройстве.
-                Экспорт позволяет создать резервную копию.
-            </p>
-        </div>
-    `);
+.nav-item.active {
+    color: var(--accent);
 }
 
-/* ============================================================
-   19. SCHEDULE EDITOR
-   ============================================================ */
-
-function renderScheduleEditor() {
-    const daysHTML = DAYS.map((day, index) => `
-        <section class="schedule-editor-day">
-            <div class="section-heading">
-                <h3>${day}</h3>
-                <button class="text-button"
-                    data-add-schedule="${index}">
-                    + Урок
-                </button>
-            </div>
-
-            <div class="schedule-editor-list">
-                ${(state.schedule[index] || []).map((subject, lessonIndex) => `
-                    <div class="schedule-editor-row">
-                        <span>${String(lessonIndex + 1).padStart(2, '0')}</span>
-                        <strong>${escapeHTML(subject)}</strong>
-
-                        <button class="icon-button"
-                            data-edit-schedule="${index}:${lessonIndex}"
-                            aria-label="Изменить урок">✎</button>
-
-                        <button class="icon-button"
-                            data-delete-schedule="${index}:${lessonIndex}"
-                            aria-label="Удалить урок">×</button>
-                    </div>
-                `).join('')}
-            </div>
-        </section>
-    `).join('');
-
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">УПРАВЛЕНИЕ</p>
-                <h2 id="modalTitle">Расписание</h2>
-            </div>
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <div class="schedule-editor">
-            ${daysHTML}
-        </div>
-    `);
+.nav-item.active svg {
+    stroke-width: 2.3;
 }
 
-function openScheduleItemForm(dayIndex, lessonIndex = null) {
-    const existing = lessonIndex !== null
-        ? state.schedule[dayIndex][lessonIndex]
-        : '';
+/* -------------------- 8. CALENDAR -------------------- */
 
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">${getDayName(dayIndex).toUpperCase()}</p>
-                <h2 id="modalTitle">
-                    ${lessonIndex === null ? 'Добавить урок' : 'Изменить урок'}
-                </h2>
-            </div>
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <form id="scheduleItemForm" class="app-form">
-            <label>
-                Название предмета
-                <input name="subject"
-                    value="${escapeHTML(existing)}"
-                    placeholder="Например, Математика"
-                    required maxlength="80">
-            </label>
-
-            <button class="primary-button" type="submit">
-                Сохранить
-            </button>
-        </form>
-    `);
-
-    $('#scheduleItemForm').addEventListener('submit', event => {
-        event.preventDefault();
-
-        const subject = new FormData(event.currentTarget)
-            .get('subject')
-            .toString()
-            .trim();
-
-        if (!subject) return;
-
-        if (lessonIndex === null) {
-            state.schedule[dayIndex].push(subject);
-        } else {
-            state.schedule[dayIndex][lessonIndex] = subject;
-        }
-
-        saveData();
-        renderScheduleEditor();
-        showToast('Расписание обновлено');
-    });
+.calendar {
+    padding: 16px;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+    border: 1px solid var(--border);
 }
 
-/* ============================================================
-   20. NOTIFICATIONS SCREEN
-   ============================================================ */
-
-function renderNotifications() {
-    const notifications = state.notifications;
-
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">ЦЕНТР УВЕДОМЛЕНИЙ</p>
-                <h2 id="modalTitle">Уведомления</h2>
-            </div>
-
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <div class="notification-actions">
-            <button class="text-button" id="markAllReadBtn">
-                Прочитать все
-            </button>
-            <button class="text-button" id="clearNotificationsBtn">
-                Очистить
-            </button>
-        </div>
-
-        <div class="notification-list">
-            ${notifications.length
-                ? notifications.map(item => `
-                    <article class="notification-card
-                        ${item.read ? 'read' : 'unread'}">
-
-                        <div class="notification-type">
-                            ${item.type === 'grade' ? '★'
-                                : item.type === 'homework' ? '✓'
-                                : item.type === 'achievement' ? '✦'
-                                : item.type === 'level' ? '◆'
-                                : '•'}
-                        </div>
-
-                        <div>
-                            <strong>${escapeHTML(item.title)}</strong>
-                            <p>${escapeHTML(item.description)}</p>
-                            <small>
-                                ${new Date(item.date).toLocaleString('ru-RU')}
-                            </small>
-                        </div>
-                    </article>
-                `).join('')
-                : `
-                    <div class="empty-state">
-                        <h3>Пока тихо</h3>
-                        <p>Здесь появятся важные события.</p>
-                    </div>
-                `}
-        </div>
-    `);
-
-    state.notifications.forEach(item => {
-        item.read = true;
-    });
-
-    saveData();
-    updateNotificationIndicator();
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
 }
 
-/* ============================================================
-   21. WHAT'S NEW
-   ============================================================ */
-
-function renderWhatsNew() {
-    openModal(`
-        <div class="modal-header">
-            <div>
-                <p class="eyebrow">РЕЛИЗ 3.0.0</p>
-                <h2 id="modalTitle">Что нового?</h2>
-            </div>
-
-            <button class="modal-close" data-close-modal>×</button>
-        </div>
-
-        <div class="release-hero">
-            <span class="release-version">3.0</span>
-            <h3>School OS 3.0</h3>
-            <p>Новая версия твоего учебного пространства.</p>
-        </div>
-
-        <div class="release-list">
-            <article>
-                <span>01</span>
-                <div>
-                    <strong>Новый интерфейс</strong>
-                    <p>Обновлённая визуальная система, темы и плавная навигация.</p>
-                </div>
-            </article>
-
-            <article>
-                <span>02</span>
-                <div>
-                    <strong>Учебная статистика</strong>
-                    <p>Средний балл, динамика оценок и статистика по предметам.</p>
-                </div>
-            </article>
-
-            <article>
-                <span>03</span>
-                <div>
-                    <strong>Система прогресса</strong>
-                    <p>XP, уровни и достижения за учебные результаты.</p>
-                </div>
-            </article>
-
-            <article>
-                <span>04</span>
-                <div>
-                    <strong>Домашние задания</strong>
-                    <p>Создание, редактирование и отметка выполненных заданий.</p>
-                </div>
-            </article>
-
-            <article>
-                <span>05</span>
-                <div>
-                    <strong>Персонализация</strong>
-                    <p>Настраиваемая тема, акцентный цвет и календарь.</p>
-                </div>
-            </article>
-        </div>
-
-        <p class="muted small">
-            Версия ${SOS.version}
-        </p>
-    `);
+.calendar-month {
+    font-size: 17px;
+    font-weight: 750;
 }
 
-
-/* ============================================================
-   22. ONBOARDING — FIXED FOR CURRENT HTML
-   ============================================================ */
-
-function showOnboardingStep(stepId) {
-    const onboarding = document.getElementById('onboarding');
-    const application = document.getElementById('application');
-
-    if (onboarding) onboarding.hidden = false;
-    if (application) application.hidden = true;
-
-    document.querySelectorAll('.onboarding-step').forEach(step => {
-        step.classList.toggle('active', step.id === stepId);
-    });
-
-    const nav = document.getElementById('bottomNav');
-    if (nav) nav.hidden = true;
+.calendar-controls {
+    display: flex;
+    gap: 8px;
 }
 
-function renderWelcome() {
-    showOnboardingStep('welcomeStep');
+.calendar-days {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
 }
 
-function renderRegistration() {
-    showOnboardingStep('registrationStep');
+.calendar-day {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    min-width: 0;
+    min-height: 64px;
+
+    padding: 8px 2px;
+
+    border: 0;
+    border-radius: 17px;
+
+    color: var(--text-secondary);
+    background: transparent;
+
+    transition: color 0.25s ease;
 }
 
-function renderProfileConfirmation() {
-    const profile = state.profile;
+.calendar-day.active {
+    color: var(--accent);
+}
 
-    const initials = (
-        (profile.firstName?.[0] || '') +
-        (profile.lastName?.[0] || '')
-    ).toUpperCase();
+.calendar-day-name {
+    font-size: 11px;
+    font-weight: 650;
+    text-align: center;
+}
 
-    const previewAvatar = document.getElementById('previewAvatar');
-    const previewName = document.getElementById('previewName');
-    const previewClass = document.getElementById('previewClass');
-    const previewYear = document.getElementById('previewYear');
-    const previewSpecialization =
-        document.getElementById('previewSpecialization');
+.calendar-day-number {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1;
+}
 
-    if (previewAvatar) previewAvatar.textContent = initials || '?';
+.calendar-day-date {
+    font-size: 10px;
+    color: var(--text-muted);
+}
 
-    if (previewName) {
-        previewName.textContent =
-            `${profile.firstName} ${profile.lastName}`;
+.calendar-day-indicator {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    border-radius: 17px;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+
+    opacity: 0;
+    transform: scale(0.88);
+
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease;
+}
+
+.calendar-day.active .calendar-day-indicator {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Режим с названиями дней недели без чисел */
+
+.calendar.mode-weekdays .calendar-day-number,
+.calendar.mode-weekdays .calendar-day-date {
+    display: none;
+}
+
+.calendar.mode-weekdays .calendar-day {
+    min-height: 55px;
+}
+
+.calendar.mode-weekdays .calendar-day-name {
+    font-size: 12px;
+}
+
+/* Режим с числом даты и названием дня */
+
+.calendar.mode-dates .calendar-day-name {
+    order: 2;
+    font-size: 10px;
+}
+
+.calendar.mode-dates .calendar-day-number {
+    order: 1;
+}
+
+/* -------------------- 9. LESSONS -------------------- */
+
+.lessons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.lesson-card {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    min-height: 75px;
+    padding: 13px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 21px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.25s ease;
+}
+
+.lesson-card:active {
+    transform: scale(0.985);
+}
+
+.lesson-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+
+    border-radius: 12px;
+
+    color: var(--text-secondary);
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-inset);
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.lesson-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.lesson-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.lesson-meta {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.lesson-arrow {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+}
+
+.lesson-card.completed {
+    opacity: 0.62;
+}
+
+.lesson-card.current {
+    border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.lesson-card.current .lesson-number {
+    color: var(--accent);
+}
+
+/* -------------------- 10. GRADES -------------------- */
+
+.grade-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.grade-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 13px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 17px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.grade-subject {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.grade-date {
+    margin-top: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.grade-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+    flex: 0 0 auto;
+
+    border-radius: 13px;
+
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.grade-value.grade-5 {
+    color: var(--success);
+}
+
+.grade-value.grade-4 {
+    color: #9bcf9a;
+}
+
+.grade-value.grade-3 {
+    color: var(--warning);
+}
+
+.grade-value.grade-2 {
+    color: var(--danger);
+}
+
+/* -------------------- 11. ANALYTICS -------------------- */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stat-card {
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 21px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.stat-value {
+    margin-top: 7px;
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: -0.8px;
+}
+
+.stat-caption {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.gauge-container {
+    position: relative;
+    width: 100%;
+    max-width: 270px;
+    margin: 12px auto 0;
+}
+
+.gauge {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.gauge-track {
+    fill: none;
+    stroke: var(--surface-raised);
+    stroke-width: 13;
+    stroke-linecap: round;
+}
+
+.gauge-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 13;
+    stroke-linecap: round;
+
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+
+    transition:
+        stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        stroke 0.4s ease;
+}
+
+.gauge-value {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5px;
+
+    text-align: center;
+
+    font-size: 32px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+.gauge-caption {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.period-selector {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 5px;
+
+    border-radius: 16px;
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-inset);
+}
+
+.period-option {
+    flex: 1;
+    min-height: 35px;
+
+    padding: 5px 8px;
+
+    border: 0;
+    border-radius: 12px;
+
+    color: var(--text-secondary);
+    background: transparent;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.period-option.active {
+    color: var(--text);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+}
+
+.subject-analytics-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 13px 0;
+    border-bottom: 1px solid var(--divider);
+}
+
+.subject-analytics-row:last-child {
+    border-bottom: 0;
+}
+
+.subject-average {
+    font-weight: 800;
+}
+
+/* -------------------- 12. CHARTS -------------------- */
+
+.chart-container {
+    width: 100%;
+    min-height: 170px;
+    padding: 12px 0;
+}
+
+.chart-container canvas,
+.chart-container svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+.chart-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+
+    margin-top: 8px;
+
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+/* -------------------- 13. HOMEWORK -------------------- */
+
+.homework-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.homework-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.homework-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
+
+    margin: 1px 0 0;
+
+    border: 2px solid var(--text-muted);
+    border-radius: 8px;
+
+    background: var(--surface-soft);
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.homework-checkbox:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.homework-checkbox:checked::after {
+    content: "✓";
+    display: block;
+
+    color: #fff;
+    text-align: center;
+
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 19px;
+}
+
+.homework-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.homework-title {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.homework-meta {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.homework-item.completed .homework-title {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+/* -------------------- 14. XP AND LEVEL -------------------- */
+
+.level-card {
+    padding: 20px;
+
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.level-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.level-number {
+    font-size: 27px;
+    font-weight: 850;
+}
+
+.xp-value {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+
+    margin-top: 15px;
+
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-inset);
+}
+
+.progress-fill {
+    width: var(--progress, 0%);
+    height: 100%;
+
+    border-radius: inherit;
+    background: var(--accent);
+
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* -------------------- 15. ACHIEVEMENTS -------------------- */
+
+.achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.achievement-card {
+    min-width: 0;
+    padding: 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.achievement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 45px;
+    height: 45px;
+
+    margin-bottom: 12px;
+
+    border-radius: 15px;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+
+    font-size: 22px;
+}
+
+.achievement-name {
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.achievement-description {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.achievement-rarity {
+    display: inline-flex;
+    margin-top: 10px;
+    padding: 4px 8px;
+
+    border-radius: 8px;
+
+    color: var(--text-secondary);
+    background: var(--surface-soft);
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.achievement-card.locked {
+    opacity: 0.55;
+}
+
+.achievement-card.secret.locked .achievement-description {
+    filter: blur(4px);
+    user-select: none;
+}
+
+/* -------------------- 16. PROFILE -------------------- */
+
+.profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 23px 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.profile-avatar {
+    width: 92px;
+    height: 92px;
+    overflow: hidden;
+
+    border: 3px solid var(--surface-raised);
+    border-radius: 30px;
+
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-raised);
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-name {
+    margin-top: 14px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.profile-class {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* -------------------- 17. FORMS -------------------- */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-bottom: 15px;
+}
+
+.form-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 15px;
+
+    color: var(--text);
+    background: var(--surface-soft);
+
+    box-shadow: var(--shadow-inset);
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    border-color: var(--accent);
+    box-shadow:
+        var(--shadow-inset),
+        0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+.form-textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+/* -------------------- 18. WELCOME AND REGISTRATION -------------------- */
+
+.welcome-screen,
+.onboarding-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding:
+        calc(var(--safe-top) + 30px)
+        24px
+        calc(var(--safe-bottom) + 30px);
+}
+
+.welcome-content,
+.onboarding-content {
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+}
+
+.welcome-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+
+    margin-bottom: 30px;
+
+    border-radius: 25px;
+
+    color: var(--accent);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.welcome-title {
+    margin: 0;
+    font-size: clamp(34px, 9vw, 48px);
+    font-weight: 850;
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+}
+
+.welcome-description {
+    max-width: 340px;
+    margin: 15px 0 30px;
+
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.welcome-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* -------------------- 19. SIDE MENU -------------------- */
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 0.28s ease,
+        visibility 0.28s ease;
+}
+
+.menu-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 201;
+
+    width: min(340px, 87vw);
+
+    padding:
+        calc(var(--safe-top) + 20px)
+        18px
+        calc(var(--safe-bottom) + 20px);
+
+    overflow-y: auto;
+
+    background: var(--background-secondary);
+    border-right: 1px solid var(--border);
+
+    box-shadow: 15px 0 40px rgba(0, 0, 0, 0.2);
+
+    transform: translateX(-105%);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-menu.open {
+    transform: translateX(0);
+}
+
+.menu-heading {
+    margin: 12px 0 22px;
+    font-size: 22px;
+    font-weight: 850;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-height: 49px;
+
+    padding: 10px 12px;
+
+    border: 0;
+    border-radius: 15px;
+
+    color: var(--text);
+    background: transparent;
+
+    text-align: left;
+    font-size: 14px;
+    font-weight: 650;
+
+    transition: background 0.2s ease;
+}
+
+.menu-item:active,
+.menu-item.active {
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.menu-item svg {
+    width: 20px;
+    height: 20px;
+    color: var(--text-secondary);
+}
+
+/* -------------------- 20. SETTINGS -------------------- */
+
+.settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    min-height: 58px;
+    padding: 12px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 17px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.settings-label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.settings-description {
+    margin-top: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.theme-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.theme-option {
+    min-width: 0;
+    padding: 10px 7px;
+
+    border: 2px solid transparent;
+    border-radius: 17px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.theme-option.active {
+    border-color: var(--accent);
+}
+
+.theme-preview {
+    width: 100%;
+    height: 48px;
+    margin-bottom: 8px;
+    border-radius: 11px;
+}
+
+.theme-preview.graphite {
+    background: linear-gradient(135deg, #17191e, #343943);
+}
+
+.theme-preview.silver {
+    background: linear-gradient(135deg, #e8eaf0, #bfc5d1);
+}
+
+.theme-preview.dark-blue {
+    background: linear-gradient(135deg, #101827, #2d4668);
+}
+
+.accent-picker {
+    width: 45px;
+    height: 38px;
+    padding: 3px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: var(--surface);
+    cursor: pointer;
+}
+
+/* -------------------- 21. TOGGLES -------------------- */
+
+.toggle {
+    position: relative;
+
+    width: 48px;
+    height: 28px;
+    flex: 0 0 auto;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 99px;
+
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-inset);
+
+    transition: background 0.25s ease;
+}
+
+.toggle::after {
+    content: "";
+
+    position: absolute;
+    top: 4px;
+    left: 4px;
+
+    width: 20px;
+    height: 20px;
+
+    border-radius: 50%;
+
+    background: var(--text-secondary);
+    box-shadow: var(--shadow-raised);
+
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease;
+}
+
+.toggle.active {
+    background: var(--accent);
+}
+
+.toggle.active::after {
+    transform: translateX(20px);
+    background: #fff;
+}
+
+/* -------------------- 22. MODALS -------------------- */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    padding: 14px;
+
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.modal-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: min(85vh, 720px);
+    max-height: min(85dvh, 720px);
+
+    overflow-y: auto;
+
+    padding: 22px;
+
+    border: 1px solid var(--border);
+    border-radius: 27px;
+
+    background: var(--background-secondary);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
+
+    transform: translateY(25px);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-overlay.open .modal {
+    transform: translateY(0);
+}
+
+.modal-handle {
+    width: 38px;
+    height: 4px;
+
+    margin: -9px auto 20px;
+
+    border-radius: 99px;
+    background: var(--text-muted);
+    opacity: 0.5;
+}
+
+.modal-title {
+    margin: 0 0 17px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+/* -------------------- 23. NOTIFICATIONS -------------------- */
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notification-item {
+    display: flex;
+    gap: 12px;
+
+    padding: 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 17px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+    flex: 0 0 auto;
+
+    border-radius: 13px;
+    background: var(--surface-raised);
+}
+
+.notification-title {
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.notification-text {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.notification-time {
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+/* -------------------- 24. EMPTY STATES -------------------- */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 34px 18px;
+
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.empty-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+
+    margin-bottom: 13px;
+
+    border-radius: 20px;
+
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+
+    font-size: 24px;
+}
+
+.empty-state-title {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.empty-state-description {
+    max-width: 260px;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+/* -------------------- 25. TOASTS -------------------- */
+
+.toast-container {
+    position: fixed;
+    z-index: 500;
+
+    top: calc(var(--safe-top) + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    width: min(420px, calc(100% - 28px));
+
+    pointer-events: none;
+}
+
+.toast {
+    width: 100%;
+    padding: 13px 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    color: var(--text);
+    background: var(--surface-raised);
+
+    box-shadow: var(--shadow-raised);
+
+    font-size: 13px;
+    font-weight: 650;
+    text-align: center;
+
+    animation: toast-enter 0.3s ease both;
+}
+
+/* -------------------- 26. WHAT'S NEW -------------------- */
+
+.update-item {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--divider);
+}
+
+.update-item:last-child {
+    border-bottom: 0;
+}
+
+.update-version {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.update-title {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.update-description {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* -------------------- 27. SCHEDULE MANAGEMENT -------------------- */
+
+.schedule-editor-day {
+    margin-bottom: 17px;
+}
+
+.schedule-editor-title {
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.schedule-editor-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 11px 13px;
+
+    border-bottom: 1px solid var(--divider);
+}
+
+.schedule-editor-item:last-child {
+    border-bottom: 0;
+}
+
+.schedule-editor-item input {
+    min-width: 0;
+    flex: 1;
+}
+
+/* -------------------- 28. ACCESSIBILITY -------------------- */
+
+button,
+a,
+input,
+select,
+textarea {
+    touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lesson-card:hover,
+    .grade-row:hover,
+    .achievement-card:hover {
+        transform: translateY(-2px);
     }
 
-    if (previewClass) {
-        previewClass.textContent = profile.className;
+    .icon-button:hover,
+    .btn:hover {
+        filter: brightness(1.07);
     }
 
-    if (previewYear) {
-        previewYear.textContent = profile.schoolYear;
-    }
-
-    if (previewSpecialization) {
-        previewSpecialization.textContent =
-            profile.specialization || 'Общая';
-    }
-
-    showOnboardingStep('profileConfirmStep');
-}
-
-function bindOnboardingEvents() {
-    const startButton = document.getElementById('startOnboarding');
-    const registrationForm =
-        document.getElementById('registrationForm');
-    const editButton = document.getElementById('editRegistration');
-    const confirmButton = document.getElementById('confirmProfile');
-
-    if (startButton && !startButton.dataset.bound) {
-        startButton.dataset.bound = 'true';
-
-        startButton.addEventListener('click', () => {
-            renderRegistration();
-        });
-    }
-
-    if (registrationForm && !registrationForm.dataset.bound) {
-        registrationForm.dataset.bound = 'true';
-
-        registrationForm.addEventListener('submit', event => {
-            event.preventDefault();
-
-            const form = new FormData(registrationForm);
-
-            const firstName = String(
-                form.get('firstName') || ''
-            ).trim();
-
-            const lastName = String(
-                form.get('lastName') || ''
-            ).trim();
-
-            const schoolClass = String(
-                form.get('schoolClass') || ''
-            ).trim();
-
-            const schoolYear = String(
-                form.get('schoolYear') || ''
-            ).trim();
-
-            const specialization = String(
-                form.get('specialization') || 'Общая'
-            ).trim();
-
-            if (
-                !firstName ||
-                !lastName ||
-                !schoolClass ||
-                !schoolYear
-            ) {
-                alert('Заполни все обязательные поля.');
-                return;
-            }
-
-            state.profile = {
-                firstName,
-                lastName,
-                className: `${schoolClass} класс`,
-                schoolYear: schoolYear.replace('/', '–'),
-                specialization,
-                avatar: ''
-            };
-
-            renderProfileConfirmation();
-        });
-    }
-
-    if (editButton && !editButton.dataset.bound) {
-        editButton.dataset.bound = 'true';
-
-        editButton.addEventListener('click', () => {
-            renderRegistration();
-        });
-    }
-
-    if (confirmButton && !confirmButton.dataset.bound) {
-        confirmButton.dataset.bound = 'true';
-
-        confirmButton.addEventListener('click', () => {
-            if (
-                !state.profile.firstName ||
-                !state.profile.lastName
-            ) {
-                renderRegistration();
-                return;
-            }
-
-            state.onboardingComplete = true;
-            state.selectedTab = 'home';
-            state.selectedDay = getTodayDay();
-
-            saveData();
-
-            const onboarding =
-                document.getElementById('onboarding');
-
-            const application =
-                document.getElementById('application');
-
-            if (onboarding) onboarding.hidden = true;
-            if (application) application.hidden = false;
-
-            initializeApplication();
-
-            showToast('Добро пожаловать в School OS 3.0');
-        });
+    .menu-item:hover {
+        background: var(--surface);
     }
 }
-/* ============================================================
-   23. EXPORT / IMPORT
-   ============================================================ */
 
-function exportData() {
-    const backup = {
-        application: 'School OS',
-        version: SOS.version,
-        exportedAt: new Date().toISOString(),
-        data: state
-    };
+/* -------------------- 29. TABLET AND DESKTOP -------------------- */
 
-    const blob = new Blob(
-        [JSON.stringify(backup, null, 2)],
-        { type: 'application/json' }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-
-    link.href = url;
-    link.download = `school-os-backup-${todayISO()}.json`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-
-    showToast('Резервная копия подготовлена');
-}
-
-function importData(file) {
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-        showToast('Файл слишком большой');
-        return;
+@media (min-width: 700px) {
+    main,
+    .main-content,
+    .page-content {
+        padding-top: 25px;
+        padding-inline: 28px;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        try {
-            const parsed = JSON.parse(reader.result);
-
-            const imported = parsed.data || parsed;
-
-            if (
-                !imported ||
-                typeof imported !== 'object' ||
-                !imported.profile ||
-                !Array.isArray(imported.grades) ||
-                !Array.isArray(imported.homework)
-            ) {
-                throw new Error('Неверный формат резервной копии');
-            }
-
-            const confirmation = window.confirm(
-                'Импорт заменит текущие данные School OS. Продолжить?'
-            );
-
-            if (!confirmation) return;
-
-            state = {
-                ...createInitialData(),
-                ...imported,
-                achievements: mergeAchievements(
-                    imported.achievements || []
-                )
-            };
-
-            saveData();
-            applyTheme();
-            updateProfileHeader();
-            closeModal();
-            renderCurrentScreen();
-
-            showToast('Данные успешно импортированы');
-        } catch (error) {
-            console.error(error);
-            showToast('Не удалось прочитать резервную копию');
-        }
-    };
-
-    reader.onerror = () => {
-        showToast('Ошибка чтения файла');
-    };
-
-    reader.readAsText(file);
-}
-
-/* ============================================================
-   24. EVENT DELEGATION
-   ============================================================ */
-
-function bindEvents() {
-    document.addEventListener('click', event => {
-        const target = event.target.closest('button');
-
-        if (!target) return;
-
-        if (target.dataset.tab) {
-            navigate(target.dataset.tab);
-            return;
-        }
-
-        if (target.id === 'menuBtn') {
-            openDrawer();
-            return;
-        }
-
-        if (target.id === 'closeDrawer' ||
-            target.id === 'scrim') {
-            closeDrawer();
-            return;
-        }
-
-        if (target.id === 'avatarBtn') {
-            navigate('profile');
-            return;
-        }
-
-        if (target.id === 'notificationsBtn') {
-            renderNotifications();
-            return;
-        }
-
-        if (target.hasAttribute('data-close-modal')) {
-            closeModal();
-            return;
-        }
-
-        if (target.id === 'calendarModeBtn') {
-            state.settings.calendarMode =
-                state.settings.calendarMode === 'weekdays'
-                    ? 'dates'
-                    : 'weekdays';
-
-            saveData();
-            renderCurrentScreen();
-            return;
-        }
-
-        if (target.dataset.day !== undefined) {
-            state.selectedDay = Number(target.dataset.day);
-
-            saveData();
-            renderCurrentScreen();
-            return;
-        }
-
-        if (target.dataset.date) {
-            state.selectedDate = target.dataset.date;
-
-            const date = new Date(
-                target.dataset.date + 'T12:00:00'
-            );
-
-            const day = date.getDay();
-
-            if (day >= 1 && day <= 5) {
-                state.selectedDay = day - 1;
-            }
-
-            saveData();
-            renderCurrentScreen();
-            return;
-        }
-
-        if (target.dataset.calendarShift) {
-            state.calendarOffset += Number(
-                target.dataset.calendarShift
-            );
-
-            renderCurrentScreen();
-            return;
-        }
-
-        if (target.id === 'addGradeBtn' ||
-            target.id === 'emptyAddGrade') {
-            openGradeForm();
-            return;
-        }
-
-        if (target.id === 'addHomeworkBtn') {
-            openHomeworkForm();
-            return;
-        }
-
-        if (target.id === 'editProfileBtn') {
-            openProfileForm();
-            return;
-        }
-
-        if (target.dataset.addGrade !== undefined) {
-            openGradeForm(null, target.dataset.addGrade);
-            return;
-        }
-
-        if (target.dataset.addHomework !== undefined) {
-            openHomeworkForm(null, target.dataset.addHomework);
-            return;
-        }
-
-        if (target.dataset.editGrade) {
-            const grade = state.grades.find(
-                item => item.id === target.dataset.editGrade
-            );
-
-            if (grade) openGradeForm(grade);
-            return;
-        }
-
-        if (target.dataset.deleteGrade) {
-            deleteGrade(target.dataset.deleteGrade);
-            return;
-        }
-
-        if (target.dataset.editHomework) {
-            const task = state.homework.find(
-                item => item.id === target.dataset.editHomework
-            );
-
-            if (task) openHomeworkForm(task);
-            return;
-        }
-
-        if (target.dataset.deleteHomework) {
-            deleteHomework(target.dataset.deleteHomework);
-            return;
-        }
-
-        if (target.dataset.subjectAnalytics) {
-            openSubjectAnalytics(target.dataset.subjectAnalytics);
-            return;
-        }
-
-        if (target.dataset.theme) {
-            changeTheme(target.dataset.theme);
-            renderSettings();
-            return;
-        }
-
-        if (target.dataset.addSchedule !== undefined) {
-            openScheduleItemForm(
-                Number(target.dataset.addSchedule)
-            );
-            return;
-        }
-
-        if (target.dataset.editSchedule) {
-            const [day, index] = target.dataset.editSchedule
-                .split(':')
-                .map(Number);
-
-            openScheduleItemForm(day, index);
-            return;
-        }
-
-        if (target.dataset.deleteSchedule) {
-            const [day, index] = target.dataset.deleteSchedule
-                .split(':')
-                .map(Number);
-
-            if (window.confirm('Удалить этот урок из расписания?')) {
-                state.schedule[day].splice(index, 1);
-                saveData();
-                renderScheduleEditor();
-            }
-
-            return;
-        }
-
-        if (target.id === 'markAllReadBtn') {
-            state.notifications.forEach(item => {
-                item.read = true;
-            });
-
-            saveData();
-            updateNotificationIndicator();
-            renderNotifications();
-            return;
-        }
-
-        if (target.id === 'clearNotificationsBtn') {
-            if (window.confirm('Удалить все уведомления?')) {
-                state.notifications = [];
-                saveData();
-                updateNotificationIndicator();
-                renderNotifications();
-            }
-
-            return;
-        }
-
-        if (target.id === 'exportDataBtn') {
-            exportData();
-            return;
-        }
-
-        if (target.id === 'importDataBtn') {
-            $('#importFile')?.click();
-            return;
-        }
-
-        if (target.id === 'welcomeContinue') {
-            renderRegistration();
-            return;
-        }
-
-        const drawerLink = target.closest('.drawer-link');
-
-        if (drawerLink) {
-            const screen = drawerLink.dataset.screen;
-
-            closeDrawer();
-
-            if (screen === 'settings') renderSettings();
-            if (screen === 'schedule') renderScheduleEditor();
-            if (screen === 'notifications') renderNotifications();
-            if (screen === 'whatsnew') renderWhatsNew();
-
-            return;
-        }
-    });
-
-    document.addEventListener('change', event => {
-        const target = event.target;
-
-        if (target.matches('[data-toggle-homework]')) {
-            toggleHomework(target.dataset.toggleHomework);
-            return;
-        }
-
-        if (target.id === 'gradeSubjectFilter' ||
-            target.id === 'gradeSort') {
-            renderGradeList();
-            return;
-        }
-
-        if (target.id === 'analyticsPeriod') {
-            const chart = $('#gradeDynamics');
-
-            if (chart) {
-                chart.innerHTML = renderDynamicsChart(target.value);
-            }
-
-            return;
-        }
-
-        if (target.id === 'accentPicker') {
-            changeAccent(target.value);
-            return;
-        }
-
-        if (target.id === 'calendarModeSetting') {
-            state.settings.calendarMode = target.value;
-
-            saveData();
-            renderSettings();
-            return;
-        }
-
-        if (target.id === 'notificationsSetting') {
-            state.settings.notifications = target.checked;
-
-            saveData();
-            showToast('Настройки уведомлений сохранены');
-            return;
-        }
-
-        if (target.id === 'motionSetting') {
-            state.settings.reducedMotion = target.checked;
-
-            applyTheme();
-            saveData();
-            return;
-        }
-
-        if (target.id === 'importFile') {
-            importData(target.files?.[0]);
-            target.value = '';
-        }
-    });
-
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-            closeModal();
-            closeDrawer();
-        }
-    });
-
-    $('#modalLayer')?.addEventListener('click', event => {
-        if (event.target.id === 'modalLayer') {
-            closeModal();
-        }
-    });
-}
-
-/* ============================================================
-   25. DELETE OPERATIONS
-   ============================================================ */
-
-function deleteGrade(id) {
-    const grade = state.grades.find(item => item.id === id);
-
-    if (!grade) return;
-
-    if (!window.confirm(
-        `Удалить оценку ${grade.value} по предмету «${grade.subject}»?`
-    )) {
-        return;
+    .topbar {
+        padding-inline: max(28px, calc((100vw - 900px) / 2));
     }
 
-    state.grades = state.grades.filter(
-        item => item.id !== id
-    );
-
-    checkAchievements();
-    saveData();
-    renderCurrentScreen();
-
-    showToast('Оценка удалена');
-}
-
-function deleteHomework(id) {
-    const task = state.homework.find(item => item.id === id);
-
-    if (!task) return;
-
-    if (!window.confirm(
-        `Удалить домашнее задание «${task.title}»?`
-    )) {
-        return;
+    .bottom-nav {
+        width: 440px;
     }
 
-    state.homework = state.homework.filter(
-        item => item.id !== id
-    );
-
-    saveData();
-    renderCurrentScreen();
-
-    showToast('Задание удалено');
-}
-
-/* ============================================================
-   26. APPLICATION INITIALIZATION
-   ============================================================ */
-
-function initializeApplication() {
-    applyTheme();
-    updateProfileHeader();
-    updateNotificationIndicator();
-
-    const nav = $('#bottomNav');
-
-    if (nav) {
-        nav.hidden = false;
+    .lessons-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    $$('.nav-item').forEach(item => {
-        const active = item.dataset.tab === state.selectedTab;
+    .achievement-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
-        item.classList.toggle('active', active);
-    });
+    .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-    bindEvents();
+    .modal-overlay {
+        align-items: center;
+    }
 
-    renderCurrentScreen();
-
-    window.addEventListener('resize', () => {
-        moveNavigationIndicator(state.selectedTab);
-    });
-
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-            saveData();
-            updateNotificationIndicator();
-        }
-    });
-
-    checkAchievements();
+    .modal {
+        border-radius: 27px;
+    }
 }
 
-
-
-/* ============================================================
-   27. STARTUP — FIXED APPLICATION LAUNCH
-   ============================================================ */
-
-document.addEventListener('DOMContentLoaded', () => {
-    const application = document.getElementById('application');
-    const onboarding = document.getElementById('onboarding');
-
-    try {
-        const hasProfile = Boolean(
-            state.profile &&
-            state.profile.firstName &&
-            state.profile.lastName &&
-            state.profile.className
-        );
-
-        applyTheme();
-
-        if (state.onboardingComplete && hasProfile) {
-            if (onboarding) onboarding.hidden = true;
-            if (application) application.hidden = false;
-
-            initializeApplication();
-        } else {
-            state.onboardingComplete = false;
-
-            if (application) application.hidden = true;
-            if (onboarding) onboarding.hidden = false;
-
-            bindOnboardingEvents();
-            bindEvents();
-            renderWelcome();
-        }
-
-        console.info(`School OS ${SOS.version} — READY`);
-
-    } catch (error) {
-        console.error('School OS startup error:', error);
-
-        if (application) application.hidden = false;
-
-        const main = document.getElementById('main');
-
-        if (main) {
-            main.innerHTML = `
-                <section class="onboarding-screen">
-                    <h1>Не удалось запустить School OS</h1>
-                    <p>Возникла ошибка при подготовке приложения.</p>
-                    <button class="primary-button"
-                        onclick="location.reload()">
-                        Повторить запуск
-                    </button>
-                </section>
-            `;
-        }
+@media (min-width: 1050px) {
+    :root {
+        --content-width: 900px;
     }
-});
+
+    .page-title {
+        font-size: 34px;
+    }
+
+    .lessons-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* -------------------- 30. SMALL PHONES -------------------- */
+
+@media (max-width: 370px) {
+    main,
+    .main-content,
+    .page-content {
+        padding-inline: 13px;
+    }
+
+    .calendar {
+        padding: 12px 9px;
+    }
+
+    .calendar-day {
+        min-height: 57px;
+    }
+
+    .calendar-day-name {
+        font-size: 10px;
+    }
+
+    .nav-item {
+        font-size: 9px;
+    }
+
+    .analytics-grid {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .achievement-grid {
+        gap: 8px;
+    }
+}
+
+/* -------------------- 31. ANIMATIONS -------------------- */
+
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes toast-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-9px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-fade {
+    animation: fade-in 0.3s ease both;
+}
+
+.animate-scale {
+    animation: scale-in 0.3s ease both;
+}
+
+/* -------------------- 32. REDUCED MOTION -------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* -------------------- END -------------------- */
