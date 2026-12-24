@@ -3282,10 +3282,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.onboardingComplete && hasProfile) {
             initializeApplication();
         } else {
+                  } else {
             state.onboardingComplete = false;
             bindOnboardingEvents();
             bindEvents();
-            renderWelcome()
+            renderWelcome();
+        }
         }
 
         console.info(
