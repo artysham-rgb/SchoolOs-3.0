@@ -2590,184 +2590,179 @@ function renderWhatsNew() {
     `);
 }
 
+
 /* ============================================================
-   22. ONBOARDING
+   22. ONBOARDING — FIXED FOR CURRENT HTML
    ============================================================ */
 
-function renderWelcome() {
-    const main = $('#main');
-    if (!main) return;
+function showOnboardingStep(stepId) {
+    const onboarding = document.getElementById('onboarding');
+    const application = document.getElementById('application');
 
-    main.innerHTML = `
-        <section class="onboarding-screen welcome-screen">
-            <div class="welcome-logo">SOS</div>
+    if (onboarding) onboarding.hidden = false;
+    if (application) application.hidden = true;
 
-            <p class="eyebrow">SCHOOL OS</p>
+    document.querySelectorAll('.onboarding-step').forEach(step => {
+        step.classList.toggle('active', step.id === stepId);
+    });
 
-            <h1>Твоё учебное пространство.</h1>
-
-            <p class="welcome-description">
-                School OS 3.0 — единая система для расписания,
-                оценок, домашних заданий и учебного прогресса.
-            </p>
-
-            <div class="welcome-version">
-                <span>VERSION 3.0</span>
-                <span>НОВОЕ ПОКОЛЕНИЕ</span>
-            </div>
-
-            <button class="primary-button" id="welcomeContinue">
-                Далее <span>→</span>
-            </button>
-        </section>
-    `;
-
-    const nav = $('#bottomNav');
-
+    const nav = document.getElementById('bottomNav');
     if (nav) nav.hidden = true;
 }
 
+function renderWelcome() {
+    showOnboardingStep('welcomeStep');
+}
+
 function renderRegistration() {
-    const main = $('#main');
-    if (!main) return;
-
-    main.innerHTML = `
-        <section class="onboarding-screen registration-screen">
-            <button class="back-button" id="registrationBack">
-                ← Назад
-            </button>
-
-            <p class="eyebrow">НАСТРОЙКА ПРОФИЛЯ · 01</p>
-
-            <h1>Давай знакомиться.</h1>
-
-            <p class="screen-subtitle">
-                Заполни данные, чтобы настроить School OS.
-            </p>
-
-            <form id="registrationForm" class="app-form">
-                <label>
-                    Имя
-                    <input name="firstName" required
-                        placeholder="Твоё имя" maxlength="40">
-                </label>
-
-                <label>
-                    Фамилия
-                    <input name="lastName" required
-                        placeholder="Твоя фамилия" maxlength="40">
-                </label>
-
-                <label>
-                    Класс
-                    <input name="className" required
-                        placeholder="Например, 8 класс">
-                </label>
-
-                <label>
-                    Учебный год
-                    <select name="schoolYear">
-                        <option>2026–2027</option>
-                        <option>2027–2028</option>
-                        <option>2028–2029</option>
-                    </select>
-                </label>
-
-                <label>
-                    Специализация
-                    <input name="specialization"
-                        placeholder="Необязательно">
-                </label>
-
-                <button class="primary-button" type="submit">
-                    Продолжить →
-                </button>
-            </form>
-        </section>
-    `;
-
-    $('#registrationBack').addEventListener('click', renderWelcome);
-
-    $('#registrationForm').addEventListener('submit', event => {
-        event.preventDefault();
-
-        const form = new FormData(event.currentTarget);
-
-        state.profile = {
-            firstName: String(form.get('firstName') || '').trim(),
-            lastName: String(form.get('lastName') || '').trim(),
-            className: String(form.get('className') || '').trim(),
-            schoolYear: String(form.get('schoolYear') || '').trim(),
-            specialization: String(form.get('specialization') || '').trim(),
-            avatar: ''
-        };
-
-        renderProfileConfirmation();
-    });
+    showOnboardingStep('registrationStep');
 }
 
 function renderProfileConfirmation() {
-    const main = $('#main');
-    if (!main) return;
-
     const profile = state.profile;
 
-    main.innerHTML = `
-        <section class="onboarding-screen confirmation-screen">
-            <p class="eyebrow">НАСТРОЙКА ПРОФИЛЯ · 02</p>
+    const initials = (
+        (profile.firstName?.[0] || '') +
+        (profile.lastName?.[0] || '')
+    ).toUpperCase();
 
-            <h1>Всё готово?</h1>
+    const previewAvatar = document.getElementById('previewAvatar');
+    const previewName = document.getElementById('previewName');
+    const previewClass = document.getElementById('previewClass');
+    const previewYear = document.getElementById('previewYear');
+    const previewSpecialization =
+        document.getElementById('previewSpecialization');
 
-            <p class="screen-subtitle">
-                Проверь данные перед началом работы.
-            </p>
+    if (previewAvatar) previewAvatar.textContent = initials || '?';
 
-            <div class="profile-confirmation-card">
-                <div class="profile-avatar-large">
-                    ${escapeHTML(getInitials())}
-                </div>
+    if (previewName) {
+        previewName.textContent =
+            `${profile.firstName} ${profile.lastName}`;
+    }
 
-                <h2>
-                    ${escapeHTML(profile.firstName)}
-                    ${escapeHTML(profile.lastName)}
-                </h2>
+    if (previewClass) {
+        previewClass.textContent = profile.className;
+    }
 
-                <p>${escapeHTML(profile.className)}</p>
-                <p>${escapeHTML(profile.schoolYear)}</p>
+    if (previewYear) {
+        previewYear.textContent = profile.schoolYear;
+    }
 
-                ${profile.specialization
-                    ? `<p>${escapeHTML(profile.specialization)}</p>`
-                    : ''}
-            </div>
+    if (previewSpecialization) {
+        previewSpecialization.textContent =
+            profile.specialization || 'Общая';
+    }
 
-            <button class="primary-button" id="confirmProfileBtn">
-                Начать работу →
-            </button>
-
-            <button class="secondary-button" id="editRegistrationBtn">
-                Изменить данные
-            </button>
-        </section>
-    `;
-
-    $('#confirmProfileBtn').addEventListener('click', () => {
-        state.onboardingComplete = true;
-
-        state.selectedTab = 'home';
-        state.selectedDay = getTodayDay();
-
-        saveData();
-
-        initializeApplication();
-        showToast('Добро пожаловать в School OS 3.0');
-    });
-
-    $('#editRegistrationBtn').addEventListener(
-        'click',
-        renderRegistration
-    );
+    showOnboardingStep('profileConfirmStep');
 }
 
+function bindOnboardingEvents() {
+    const startButton = document.getElementById('startOnboarding');
+    const registrationForm =
+        document.getElementById('registrationForm');
+    const editButton = document.getElementById('editRegistration');
+    const confirmButton = document.getElementById('confirmProfile');
+
+    if (startButton && !startButton.dataset.bound) {
+        startButton.dataset.bound = 'true';
+
+        startButton.addEventListener('click', () => {
+            renderRegistration();
+        });
+    }
+
+    if (registrationForm && !registrationForm.dataset.bound) {
+        registrationForm.dataset.bound = 'true';
+
+        registrationForm.addEventListener('submit', event => {
+            event.preventDefault();
+
+            const form = new FormData(registrationForm);
+
+            const firstName = String(
+                form.get('firstName') || ''
+            ).trim();
+
+            const lastName = String(
+                form.get('lastName') || ''
+            ).trim();
+
+            const schoolClass = String(
+                form.get('schoolClass') || ''
+            ).trim();
+
+            const schoolYear = String(
+                form.get('schoolYear') || ''
+            ).trim();
+
+            const specialization = String(
+                form.get('specialization') || 'Общая'
+            ).trim();
+
+            if (
+                !firstName ||
+                !lastName ||
+                !schoolClass ||
+                !schoolYear
+            ) {
+                alert('Заполни все обязательные поля.');
+                return;
+            }
+
+            state.profile = {
+                firstName,
+                lastName,
+                className: `${schoolClass} класс`,
+                schoolYear: schoolYear.replace('/', '–'),
+                specialization,
+                avatar: ''
+            };
+
+            renderProfileConfirmation();
+        });
+    }
+
+    if (editButton && !editButton.dataset.bound) {
+        editButton.dataset.bound = 'true';
+
+        editButton.addEventListener('click', () => {
+            renderRegistration();
+        });
+    }
+
+    if (confirmButton && !confirmButton.dataset.bound) {
+        confirmButton.dataset.bound = 'true';
+
+        confirmButton.addEventListener('click', () => {
+            if (
+                !state.profile.firstName ||
+                !state.profile.lastName
+            ) {
+                renderRegistration();
+                return;
+            }
+
+            state.onboardingComplete = true;
+            state.selectedTab = 'home';
+            state.selectedDay = getTodayDay();
+
+            saveData();
+
+            const onboarding =
+                document.getElementById('onboarding');
+
+            const application =
+                document.getElementById('application');
+
+            if (onboarding) onboarding.hidden = true;
+            if (application) application.hidden = false;
+
+            initializeApplication();
+
+            showToast('Добро пожаловать в School OS 3.0');
+        });
+    }
+}
 /* ============================================================
    23. EXPORT / IMPORT
    ============================================================ */
@@ -3254,22 +3249,78 @@ function initializeApplication() {
     checkAchievements();
 }
 
+
 /* ============================================================
-   27. STARTUP
+   27. STARTUP — FIXED INITIALIZATION
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-    applyTheme();
+    const loadingScreen =
+        document.getElementById('appLoading');
 
-    if (state.onboardingComplete) {
-        initializeApplication();
-    } else {
-        bindEvents();
-        renderWelcome();
+    const onboarding =
+        document.getElementById('onboarding');
+
+    const application =
+        document.getElementById('application');
+
+    try {
+        // Подключаем обработчики регистрации.
+        bindOnboardingEvents();
+
+        // Проверяем, действительно ли профиль заполнен.
+        const hasProfile =
+            Boolean(
+                state.profile &&
+                state.profile.firstName &&
+                state.profile.lastName &&
+                state.profile.className
+            );
+
+        // Без завершённой регистрации всегда показываем welcome.
+        if (!state.onboardingComplete || !hasProfile) {
+            state.onboardingComplete = false;
+
+            if (application) application.hidden = true;
+
+            renderWelcome();
+        } else {
+            // Зарегистрированный пользователь попадает в приложение.
+            if (onboarding) onboarding.hidden = true;
+            if (application) application.hidden = false;
+
+            initializeApplication();
+        }
+
+        console.info(
+            `%cSchool OS ${SOS.version} — READY`,
+            'font-weight:bold;font-size:14px;'
+        );
+
+    } catch (error) {
+        console.error(
+            'School OS startup error:',
+            error
+        );
+
+        // При ошибке не оставляем пользователя на вечной заставке.
+        if (application) application.hidden = true;
+
+        if (onboarding) {
+            onboarding.hidden = false;
+            renderWelcome();
+        }
+
+        alert(
+            'Не удалось полностью запустить School OS. ' +
+            'Подробности доступны в консоли браузера.'
+        );
+
+    } finally {
+        // Заставка больше не блокирует интерфейс.
+        if (loadingScreen) {
+            loadingScreen.hidden = true;
+            loadingScreen.setAttribute('aria-hidden', 'true');
+        }
     }
-
-    console.info(
-        `%cSchool OS ${SOS.version}`,
-        'font-weight:bold;font-size:14px;'
-    );
 });
