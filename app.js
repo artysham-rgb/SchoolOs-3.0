@@ -3252,7 +3252,7 @@ function initializeApplication() {
 
 
 /* ============================================================
-   27. STARTUP — DIRECT APPLICATION LAUNCH
+   27. STARTUP — FIXED APPLICATION LAUNCH
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -3260,18 +3260,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const onboarding = document.getElementById('onboarding');
 
     try {
-        // Старый отдельный экран регистрации не используется.
-        if (onboarding) {
-            onboarding.hidden = true;
-        }
-
-        // Показываем приложение сразу, без экрана загрузки.
-        if (application) {
-            application.hidden = false;
-        }
-
-        applyTheme();
-
         const hasProfile = Boolean(
             state.profile &&
             state.profile.firstName &&
@@ -3279,28 +3267,30 @@ document.addEventListener('DOMContentLoaded', () => {
             state.profile.className
         );
 
+        applyTheme();
+
         if (state.onboardingComplete && hasProfile) {
+            if (onboarding) onboarding.hidden = true;
+            if (application) application.hidden = false;
+
             initializeApplication();
         } else {
-                  } else {
             state.onboardingComplete = false;
+
+            if (application) application.hidden = true;
+            if (onboarding) onboarding.hidden = false;
+
             bindOnboardingEvents();
             bindEvents();
             renderWelcome();
         }
-        }
 
-        console.info(
-            `School OS ${SOS.version} — READY`
-        );
+        console.info(`School OS ${SOS.version} — READY`);
 
     } catch (error) {
         console.error('School OS startup error:', error);
 
-        // Не оставляем пользователя на пустом экране.
-        if (application) {
-            application.hidden = false;
-        }
+        if (application) application.hidden = false;
 
         const main = document.getElementById('main');
 
