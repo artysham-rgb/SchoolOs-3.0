@@ -1,2086 +1,2963 @@
+
 /* =========================================================
    SCHOOL OS 3.0
-   Main stylesheet
-   Vanilla CSS · Responsive · iOS-first
-   ========================================================= */
-
-/* -------------------- 1. RESET -------------------- */
-
-* {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-
-html {
-    min-height: 100%;
-    scroll-behavior: smooth;
-    overscroll-behavior-y: contain;
-}
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-        "SF Pro Text", "Segoe UI", sans-serif;
-    font-size: 15px;
-    line-height: 1.45;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    overflow-x: hidden;
-    transition:
-        background-color 0.35s ease,
-        color 0.35s ease;
-}
-
-button,
-input,
-select,
-textarea {
-    font: inherit;
-}
-
-button {
-    color: inherit;
-    cursor: pointer;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-img,
-svg {
-    max-width: 100%;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* -------------------- 2. THEMES -------------------- */
-
-:root {
-    color-scheme: dark;
-
-    --accent: #8da8ff;
-    --accent-rgb: 141, 168, 255;
-
-    --background: #17191e;
-    --background-secondary: #1d2026;
-    --surface: #242830;
-    --surface-raised: #2b303a;
-    --surface-soft: #20242b;
-
-    --text: #f1f2f5;
-    --text-secondary: #a4a9b4;
-    --text-muted: #777e8b;
-
-    --border: rgba(255, 255, 255, 0.075);
-    --divider: rgba(255, 255, 255, 0.08);
-
-    --shadow-dark: rgba(0, 0, 0, 0.42);
-    --shadow-light: rgba(255, 255, 255, 0.055);
-
-    --success: #72c99b;
-    --warning: #e8b86c;
-    --danger: #e77d83;
-    --info: #83a9ef;
-
-    --radius-xs: 10px;
-    --radius-sm: 14px;
-    --radius-md: 19px;
-    --radius-lg: 25px;
-    --radius-xl: 31px;
-    --radius-pill: 999px;
-
-    --shadow-raised:
-        7px 7px 17px var(--shadow-dark),
-        -5px -5px 15px var(--shadow-light);
-
-    --shadow-inset:
-        inset 3px 3px 7px var(--shadow-dark),
-        inset -3px -3px 7px var(--shadow-light);
-
-    --shadow-soft:
-        0 8px 24px rgba(0, 0, 0, 0.13);
-
-    --topbar-height: 64px;
-    --nav-height: 78px;
-    --content-width: 760px;
-
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-body[data-theme="graphite"],
-[data-theme="graphite"] {
-    color-scheme: dark;
-
-    --background: #17191e;
-    --background-secondary: #1d2026;
-    --surface: #242830;
-    --surface-raised: #2b303a;
-    --surface-soft: #20242b;
-
-    --text: #f1f2f5;
-    --text-secondary: #a4a9b4;
-    --text-muted: #777e8b;
-
-    --border: rgba(255, 255, 255, 0.075);
-    --divider: rgba(255, 255, 255, 0.08);
-
-    --shadow-dark: rgba(0, 0, 0, 0.42);
-    --shadow-light: rgba(255, 255, 255, 0.055);
-}
-
-body[data-theme="silver"],
-[data-theme="silver"] {
-    color-scheme: light;
-
-    --background: #e8eaf0;
-    --background-secondary: #e1e4eb;
-    --surface: #e8eaf0;
-    --surface-raised: #f0f2f7;
-    --surface-soft: #e2e5ec;
-
-    --text: #242832;
-    --text-secondary: #666d7b;
-    --text-muted: #9299a5;
-
-    --border: rgba(30, 40, 60, 0.08);
-    --divider: rgba(30, 40, 60, 0.09);
-
-    --shadow-dark: rgba(145, 151, 165, 0.38);
-    --shadow-light: rgba(255, 255, 255, 0.95);
-
-    --shadow-soft: 0 8px 24px rgba(50, 60, 80, 0.08);
-}
-
-body[data-theme="dark-blue"],
-[data-theme="dark-blue"] {
-    color-scheme: dark;
-
-    --background: #101827;
-    --background-secondary: #142033;
-    --surface: #1a2940;
-    --surface-raised: #22334e;
-    --surface-soft: #17253a;
-
-    --text: #edf3ff;
-    --text-secondary: #a6b7d1;
-    --text-muted: #7589a8;
-
-    --border: rgba(190, 215, 255, 0.09);
-    --divider: rgba(190, 215, 255, 0.09);
-
-    --shadow-dark: rgba(0, 0, 0, 0.42);
-    --shadow-light: rgba(180, 205, 255, 0.06);
-}
-
-/* -------------------- 3. GLOBAL LAYOUT -------------------- */
-
-body {
-    background: var(--background);
-    color: var(--text);
-}
-
-#app,
-.app,
-.app-container {
-    min-height: 100vh;
-    min-height: 100dvh;
-}
-
-main,
-.main-content,
-.page-content {
-    width: 100%;
-    max-width: var(--content-width);
-    margin-inline: auto;
-    padding:
-        16px
-        18px
-        calc(var(--nav-height) + var(--safe-bottom) + 28px);
-}
-
-.page {
-    animation: page-enter 0.32s ease both;
-}
-
-.page-header {
-    margin: 8px 0 22px;
-}
-
-.page-title {
-    margin: 0;
-    font-size: clamp(25px, 6vw, 32px);
-    font-weight: 750;
-    letter-spacing: -0.8px;
-}
-
-.page-subtitle {
-    margin-top: 5px;
-    color: var(--text-secondary);
-    font-size: 14px;
-}
-
-.section {
-    margin-top: 25px;
-}
-
-.section-title {
-    margin: 0 0 13px;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.25px;
-}
-
-.muted {
-    color: var(--text-secondary);
-}
-
-.small-text {
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-/* -------------------- 4. TOP BAR -------------------- */
-
-.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    min-height: calc(var(--topbar-height) + var(--safe-top));
-    padding:
-        calc(var(--safe-top) + 7px)
-        18px
-        7px;
-
-    background: color-mix(in srgb, var(--background) 88%, transparent);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-
-    border-bottom: 1px solid var(--border);
-}
-
-.topbar-left,
-.topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-}
-
-.topbar-title {
-    font-size: 17px;
-    font-weight: 750;
-    letter-spacing: -0.35px;
-}
-
-.icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 43px;
-    height: 43px;
-    flex: 0 0 auto;
-
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-
-    color: var(--text);
-    background: var(--surface);
-
-    box-shadow: var(--shadow-raised);
-
-    transition:
-        transform 0.18s ease,
-        background 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.icon-button:active {
-    transform: scale(0.93);
-    box-shadow: var(--shadow-inset);
-}
-
-.icon-button svg {
-    width: 20px;
-    height: 20px;
-}
-
-.notification-button {
-    position: relative;
-}
-
-.notification-dot {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-
-    width: 8px;
-    height: 8px;
-
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--surface);
-}
-
-.avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 42px;
-    height: 42px;
-    overflow: hidden;
-
-    border-radius: 15px;
-    background: var(--surface-raised);
-    color: var(--text);
-
-    box-shadow: var(--shadow-raised);
-
-    font-weight: 750;
-}
-
-.avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* -------------------- 5. NEUMORPHIC CARDS -------------------- */
-
-.card {
-    padding: 17px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.card-soft {
-    background: var(--surface-soft);
-    box-shadow: var(--shadow-inset);
-}
-
-.card + .card {
-    margin-top: 13px;
-}
-
-.card-title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.card-description {
-    margin-top: 5px;
-    color: var(--text-secondary);
-    font-size: 13px;
-}
-
-.card:active {
-    transition: transform 0.16s ease;
-}
-
-/* -------------------- 6. BUTTONS -------------------- */
-
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    min-height: 47px;
-    padding: 0 19px;
-
-    border: 1px solid var(--border);
-    border-radius: 16px;
-
-    color: var(--text);
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-
-    font-size: 14px;
-    font-weight: 700;
-
-    transition:
-        transform 0.18s ease,
-        filter 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.btn:active {
-    transform: scale(0.97);
-    box-shadow: var(--shadow-inset);
-}
-
-.btn-primary {
-    color: #fff;
-    background: var(--accent);
-    border-color: transparent;
-    box-shadow:
-        0 7px 18px rgba(var(--accent-rgb), 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.btn-secondary {
-    background: var(--surface-raised);
-}
-
-.btn-danger {
-    color: var(--danger);
-}
-
-.btn-block {
-    width: 100%;
-}
-
-.btn-small {
-    min-height: 37px;
-    padding-inline: 13px;
-    border-radius: 12px;
-    font-size: 12px;
-}
-
-/* -------------------- 7. BOTTOM NAVIGATION -------------------- */
-
-.bottom-nav {
-    position: fixed;
-    z-index: 100;
-
-    left: 50%;
-    bottom: calc(12px + var(--safe-bottom));
-    transform: translateX(-50%);
-
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    align-items: center;
-
-    width: min(440px, calc(100% - 28px));
-    height: var(--nav-height);
-
-    padding: 7px;
-
-    border: 1px solid var(--border);
-    border-radius: 25px;
-
-    background: color-mix(in srgb, var(--surface) 91%, transparent);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-
-    box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 var(--shadow-light);
-}
-
-.nav-indicator {
-    position: absolute;
-    top: 7px;
-    left: 7px;
-
-    width: calc((100% - 14px) / 4);
-    height: calc(100% - 14px);
-
-    border-radius: 19px;
-    background: var(--surface-raised);
-
-    box-shadow:
-        var(--shadow-raised),
-        inset 0 1px 0 var(--shadow-light);
-
-    transform: translateX(calc(var(--active-index, 0) * 100%));
-
-    transition:
-        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        background 0.3s ease;
-
-    pointer-events: none;
-}
-
-.nav-item {
-    position: relative;
-    z-index: 1;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-
-    height: 100%;
-    min-width: 0;
-
-    padding: 4px 2px;
-    border: 0;
-    border-radius: 17px;
-
-    color: var(--text-muted);
-    background: transparent;
-
-    font-size: 10px;
-    font-weight: 650;
-
-    transition: color 0.25s ease;
-}
-
-.nav-item svg {
-    width: 21px;
-    height: 21px;
-    stroke-width: 1.8;
-}
-
-.nav-item.active {
-    color: var(--accent);
-}
-
-.nav-item.active svg {
-    stroke-width: 2.3;
-}
-
-/* -------------------- 8. CALENDAR -------------------- */
-
-.calendar {
-    padding: 16px;
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-    border: 1px solid var(--border);
-}
-
-.calendar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 15px;
-}
-
-.calendar-month {
-    font-size: 17px;
-    font-weight: 750;
-}
-
-.calendar-controls {
-    display: flex;
-    gap: 8px;
-}
-
-.calendar-days {
-    position: relative;
-
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
-}
-
-.calendar-day {
-    position: relative;
-    z-index: 1;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-
-    min-width: 0;
-    min-height: 64px;
-
-    padding: 8px 2px;
-
-    border: 0;
-    border-radius: 17px;
-
-    color: var(--text-secondary);
-    background: transparent;
-
-    transition: color 0.25s ease;
-}
-
-.calendar-day.active {
-    color: var(--accent);
-}
-
-.calendar-day-name {
-    font-size: 11px;
-    font-weight: 650;
-    text-align: center;
-}
-
-.calendar-day-number {
-    font-size: 19px;
-    font-weight: 800;
-    line-height: 1;
-}
-
-.calendar-day-date {
-    font-size: 10px;
-    color: var(--text-muted);
-}
-
-.calendar-day-indicator {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-
-    border-radius: 17px;
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
-
-    opacity: 0;
-    transform: scale(0.88);
-
-    transition:
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.25s ease;
-}
-
-.calendar-day.active .calendar-day-indicator {
-    opacity: 1;
-    transform: scale(1);
-}
-
-/* Режим с названиями дней недели без чисел */
-
-.calendar.mode-weekdays .calendar-day-number,
-.calendar.mode-weekdays .calendar-day-date {
-    display: none;
-}
-
-.calendar.mode-weekdays .calendar-day {
-    min-height: 55px;
-}
-
-.calendar.mode-weekdays .calendar-day-name {
-    font-size: 12px;
-}
-
-/* Режим с числом даты и названием дня */
-
-.calendar.mode-dates .calendar-day-name {
-    order: 2;
-    font-size: 10px;
-}
-
-.calendar.mode-dates .calendar-day-number {
-    order: 1;
-}
-
-/* -------------------- 9. LESSONS -------------------- */
-
-.lessons-list {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-}
-
-.lesson-card {
-    position: relative;
-
-    display: flex;
-    align-items: center;
-    gap: 13px;
-
-    min-height: 75px;
-    padding: 13px 15px;
-
-    border: 1px solid var(--border);
-    border-radius: 21px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        background 0.25s ease;
-}
-
-.lesson-card:active {
-    transform: scale(0.985);
-}
-
-.lesson-number {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 34px;
-    height: 34px;
-    flex: 0 0 auto;
-
-    border-radius: 12px;
-
-    color: var(--text-secondary);
-    background: var(--surface-soft);
-    box-shadow: var(--shadow-inset);
-
-    font-size: 12px;
-    font-weight: 750;
-}
-
-.lesson-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.lesson-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.lesson-meta {
-    margin-top: 4px;
-    color: var(--text-muted);
-    font-size: 11px;
-}
-
-.lesson-arrow {
-    flex: 0 0 auto;
-    color: var(--text-muted);
-}
-
-.lesson-card.completed {
-    opacity: 0.62;
-}
-
-.lesson-card.current {
-    border-color: rgba(var(--accent-rgb), 0.55);
-}
-
-.lesson-card.current .lesson-number {
-    color: var(--accent);
-}
-
-/* -------------------- 10. GRADES -------------------- */
-
-.grade-list {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
-
-.grade-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-
-    padding: 13px 15px;
-
-    border: 1px solid var(--border);
-    border-radius: 17px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.grade-subject {
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.grade-date {
-    margin-top: 3px;
-    color: var(--text-muted);
-    font-size: 11px;
-}
-
-.grade-value {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 39px;
-    height: 39px;
-    flex: 0 0 auto;
-
-    border-radius: 13px;
-
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
-
-    font-size: 17px;
-    font-weight: 850;
-}
-
-.grade-value.grade-5 {
-    color: var(--success);
-}
-
-.grade-value.grade-4 {
-    color: #9bcf9a;
-}
-
-.grade-value.grade-3 {
-    color: var(--warning);
-}
-
-.grade-value.grade-2 {
-    color: var(--danger);
-}
-
-/* -------------------- 11. ANALYTICS -------------------- */
-
-.analytics-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.stat-card {
-    min-width: 0;
-    padding: 16px;
-
-    border: 1px solid var(--border);
-    border-radius: 21px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.stat-label {
-    color: var(--text-secondary);
-    font-size: 12px;
-}
-
-.stat-value {
-    margin-top: 7px;
-    font-size: 27px;
-    font-weight: 850;
-    letter-spacing: -0.8px;
-}
-
-.stat-caption {
-    margin-top: 4px;
-    color: var(--text-muted);
-    font-size: 11px;
-}
-
-.gauge-container {
-    position: relative;
-    width: 100%;
-    max-width: 270px;
-    margin: 12px auto 0;
-}
-
-.gauge {
-    display: block;
-    width: 100%;
-    overflow: visible;
-}
-
-.gauge-track {
-    fill: none;
-    stroke: var(--surface-raised);
-    stroke-width: 13;
-    stroke-linecap: round;
-}
-
-.gauge-progress {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 13;
-    stroke-linecap: round;
-
-    stroke-dasharray: 283;
-    stroke-dashoffset: 283;
-
-    transition:
-        stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1),
-        stroke 0.4s ease;
-}
-
-.gauge-value {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 5px;
-
-    text-align: center;
-
-    font-size: 32px;
-    font-weight: 850;
-    letter-spacing: -1px;
-}
-
-.gauge-caption {
-    display: block;
-    margin-top: 4px;
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.period-selector {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-
-    padding: 5px;
-
-    border-radius: 16px;
-    background: var(--surface-soft);
-    box-shadow: var(--shadow-inset);
-}
-
-.period-option {
-    flex: 1;
-    min-height: 35px;
-
-    padding: 5px 8px;
-
-    border: 0;
-    border-radius: 12px;
-
-    color: var(--text-secondary);
-    background: transparent;
-
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.period-option.active {
-    color: var(--text);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
-}
-
-.subject-analytics-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-
-    padding: 13px 0;
-    border-bottom: 1px solid var(--divider);
-}
-
-.subject-analytics-row:last-child {
-    border-bottom: 0;
-}
-
-.subject-average {
-    font-weight: 800;
-}
-
-/* -------------------- 12. CHARTS -------------------- */
-
-.chart-container {
-    width: 100%;
-    min-height: 170px;
-    padding: 12px 0;
-}
-
-.chart-container canvas,
-.chart-container svg {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-}
-
-.chart-labels {
-    display: flex;
-    justify-content: space-between;
-    gap: 5px;
-
-    margin-top: 8px;
-
-    color: var(--text-muted);
-    font-size: 10px;
-}
-
-/* -------------------- 13. HOMEWORK -------------------- */
-
-.homework-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.homework-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-
-    padding: 14px;
-
-    border: 1px solid var(--border);
-    border-radius: 18px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.homework-checkbox {
-    appearance: none;
-    -webkit-appearance: none;
-
-    width: 23px;
-    height: 23px;
-    flex: 0 0 auto;
-
-    margin: 1px 0 0;
-
-    border: 2px solid var(--text-muted);
-    border-radius: 8px;
-
-    background: var(--surface-soft);
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.homework-checkbox:checked {
-    border-color: var(--accent);
-    background: var(--accent);
-}
-
-.homework-checkbox:checked::after {
-    content: "✓";
-    display: block;
-
-    color: #fff;
-    text-align: center;
-
-    font-size: 14px;
-    font-weight: 900;
-    line-height: 19px;
-}
-
-.homework-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.homework-title {
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.homework-meta {
-    margin-top: 4px;
-    color: var(--text-muted);
-    font-size: 11px;
-}
-
-.homework-item.completed .homework-title {
-    color: var(--text-muted);
-    text-decoration: line-through;
-}
-
-/* -------------------- 14. XP AND LEVEL -------------------- */
-
-.level-card {
-    padding: 20px;
-
-    border: 1px solid var(--border);
-    border-radius: 25px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.level-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.level-number {
-    font-size: 27px;
-    font-weight: 850;
-}
-
-.xp-value {
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 750;
-}
-
-.progress-track {
-    width: 100%;
-    height: 10px;
-    overflow: hidden;
-
-    margin-top: 15px;
-
-    border-radius: var(--radius-pill);
-    background: var(--surface-soft);
-    box-shadow: var(--shadow-inset);
-}
-
-.progress-fill {
-    width: var(--progress, 0%);
-    height: 100%;
-
-    border-radius: inherit;
-    background: var(--accent);
-
-    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* -------------------- 15. ACHIEVEMENTS -------------------- */
-
-.achievement-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
-}
-
-.achievement-card {
-    min-width: 0;
-    padding: 15px;
-
-    border: 1px solid var(--border);
-    border-radius: 20px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.achievement-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 45px;
-    height: 45px;
-
-    margin-bottom: 12px;
-
-    border-radius: 15px;
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
-
-    font-size: 22px;
-}
-
-.achievement-name {
-    font-size: 13px;
-    font-weight: 750;
-}
-
-.achievement-description {
-    margin-top: 5px;
-    color: var(--text-secondary);
-    font-size: 11px;
-}
-
-.achievement-rarity {
-    display: inline-flex;
-    margin-top: 10px;
-    padding: 4px 8px;
-
-    border-radius: 8px;
-
-    color: var(--text-secondary);
-    background: var(--surface-soft);
-
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.achievement-card.locked {
-    opacity: 0.55;
-}
-
-.achievement-card.secret.locked .achievement-description {
-    filter: blur(4px);
-    user-select: none;
-}
-
-/* -------------------- 16. PROFILE -------------------- */
-
-.profile-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    padding: 23px 18px;
-
-    border: 1px solid var(--border);
-    border-radius: 25px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.profile-avatar {
-    width: 92px;
-    height: 92px;
-    overflow: hidden;
-
-    border: 3px solid var(--surface-raised);
-    border-radius: 30px;
-
-    background: var(--surface-soft);
-    box-shadow: var(--shadow-raised);
-}
-
-.profile-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.profile-name {
-    margin-top: 14px;
-    font-size: 21px;
-    font-weight: 800;
-}
-
-.profile-class {
-    margin-top: 4px;
-    color: var(--text-secondary);
-    font-size: 13px;
-}
-
-/* -------------------- 17. FORMS -------------------- */
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-
-    margin-bottom: 15px;
-}
-
-.form-label {
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.form-input,
-.form-select,
-.form-textarea {
-    width: 100%;
-    min-height: 48px;
-
-    padding: 12px 14px;
-
-    border: 1px solid var(--border);
-    border-radius: 15px;
-
-    color: var(--text);
-    background: var(--surface-soft);
-
-    box-shadow: var(--shadow-inset);
-
-    outline: none;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.form-input::placeholder,
-.form-textarea::placeholder {
-    color: var(--text-muted);
-}
-
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
-    border-color: var(--accent);
-    box-shadow:
-        var(--shadow-inset),
-        0 0 0 3px rgba(var(--accent-rgb), 0.12);
-}
-
-.form-textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-.form-select {
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-/* -------------------- 18. WELCOME AND REGISTRATION -------------------- */
-
-.welcome-screen,
-.onboarding-screen {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    min-height: 100vh;
-    min-height: 100dvh;
-
-    padding:
-        calc(var(--safe-top) + 30px)
-        24px
-        calc(var(--safe-bottom) + 30px);
-}
-
-.welcome-content,
-.onboarding-content {
-    width: 100%;
-    max-width: 430px;
-    margin: auto;
-}
-
-.welcome-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 76px;
-    height: 76px;
-
-    margin-bottom: 30px;
-
-    border-radius: 25px;
-
-    color: var(--accent);
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: -1px;
-}
-
-.welcome-title {
-    margin: 0;
-    font-size: clamp(34px, 9vw, 48px);
-    font-weight: 850;
-    line-height: 1.08;
-    letter-spacing: -1.8px;
-}
-
-.welcome-description {
-    max-width: 340px;
-    margin: 15px 0 30px;
-
-    color: var(--text-secondary);
-    font-size: 15px;
-    line-height: 1.6;
-}
-
-.welcome-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* -------------------- 19. SIDE MENU -------------------- */
-
-.menu-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-
-    background: rgba(0, 0, 0, 0.48);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition:
-        opacity 0.28s ease,
-        visibility 0.28s ease;
-}
-
-.menu-overlay.open {
-    opacity: 1;
-    visibility: visible;
-}
-
-.side-menu {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 201;
-
-    width: min(340px, 87vw);
-
-    padding:
-        calc(var(--safe-top) + 20px)
-        18px
-        calc(var(--safe-bottom) + 20px);
-
-    overflow-y: auto;
-
-    background: var(--background-secondary);
-    border-right: 1px solid var(--border);
-
-    box-shadow: 15px 0 40px rgba(0, 0, 0, 0.2);
-
-    transform: translateX(-105%);
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.side-menu.open {
-    transform: translateX(0);
-}
-
-.menu-heading {
-    margin: 12px 0 22px;
-    font-size: 22px;
-    font-weight: 850;
-}
-
-.menu-item {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-
-    width: 100%;
-    min-height: 49px;
-
-    padding: 10px 12px;
-
-    border: 0;
-    border-radius: 15px;
-
-    color: var(--text);
-    background: transparent;
-
-    text-align: left;
-    font-size: 14px;
-    font-weight: 650;
-
-    transition: background 0.2s ease;
-}
-
-.menu-item:active,
-.menu-item.active {
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.menu-item svg {
-    width: 20px;
-    height: 20px;
-    color: var(--text-secondary);
-}
-
-/* -------------------- 20. SETTINGS -------------------- */
-
-.settings-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.settings-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-
-    min-height: 58px;
-    padding: 12px 14px;
-
-    border: 1px solid var(--border);
-    border-radius: 17px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.settings-label {
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.settings-description {
-    margin-top: 3px;
-    color: var(--text-muted);
-    font-size: 11px;
-}
-
-.theme-options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.theme-option {
-    min-width: 0;
-    padding: 10px 7px;
-
-    border: 2px solid transparent;
-    border-radius: 17px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-
-    text-align: center;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.theme-option.active {
-    border-color: var(--accent);
-}
-
-.theme-preview {
-    width: 100%;
-    height: 48px;
-    margin-bottom: 8px;
-    border-radius: 11px;
-}
-
-.theme-preview.graphite {
-    background: linear-gradient(135deg, #17191e, #343943);
-}
-
-.theme-preview.silver {
-    background: linear-gradient(135deg, #e8eaf0, #bfc5d1);
-}
-
-.theme-preview.dark-blue {
-    background: linear-gradient(135deg, #101827, #2d4668);
-}
-
-.accent-picker {
-    width: 45px;
-    height: 38px;
-    padding: 3px;
-
-    border: 1px solid var(--border);
-    border-radius: 11px;
-
-    background: var(--surface);
-    cursor: pointer;
-}
-
-/* -------------------- 21. TOGGLES -------------------- */
-
-.toggle {
-    position: relative;
-
-    width: 48px;
-    height: 28px;
-    flex: 0 0 auto;
-
-    padding: 0;
-
-    border: 0;
-    border-radius: 99px;
-
-    background: var(--surface-soft);
-    box-shadow: var(--shadow-inset);
-
-    transition: background 0.25s ease;
-}
-
-.toggle::after {
-    content: "";
-
-    position: absolute;
-    top: 4px;
-    left: 4px;
-
-    width: 20px;
-    height: 20px;
-
-    border-radius: 50%;
-
-    background: var(--text-secondary);
-    box-shadow: var(--shadow-raised);
-
-    transition:
-        transform 0.25s ease,
-        background 0.25s ease;
-}
-
-.toggle.active {
-    background: var(--accent);
-}
-
-.toggle.active::after {
-    transform: translateX(20px);
-    background: #fff;
-}
-
-/* -------------------- 22. MODALS -------------------- */
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-
-    padding: 14px;
-
-    background: rgba(0, 0, 0, 0.52);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition:
-        opacity 0.25s ease,
-        visibility 0.25s ease;
-}
-
-.modal-overlay.open {
-    opacity: 1;
-    visibility: visible;
-}
-
-.modal {
-    width: 100%;
-    max-width: 500px;
-    max-height: min(85vh, 720px);
-    max-height: min(85dvh, 720px);
-
-    overflow-y: auto;
-
-    padding: 22px;
-
-    border: 1px solid var(--border);
-    border-radius: 27px;
-
-    background: var(--background-secondary);
-    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
-
-    transform: translateY(25px);
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.modal-overlay.open .modal {
-    transform: translateY(0);
-}
-
-.modal-handle {
-    width: 38px;
-    height: 4px;
-
-    margin: -9px auto 20px;
-
-    border-radius: 99px;
-    background: var(--text-muted);
-    opacity: 0.5;
-}
-
-.modal-title {
-    margin: 0 0 17px;
-    font-size: 20px;
-    font-weight: 800;
-}
-
-/* -------------------- 23. NOTIFICATIONS -------------------- */
-
-.notification-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.notification-item {
-    display: flex;
-    gap: 12px;
-
-    padding: 13px;
-
-    border: 1px solid var(--border);
-    border-radius: 17px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.notification-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 39px;
-    height: 39px;
-    flex: 0 0 auto;
-
-    border-radius: 13px;
-    background: var(--surface-raised);
-}
-
-.notification-title {
-    font-size: 13px;
-    font-weight: 750;
-}
-
-.notification-text {
-    margin-top: 4px;
-    color: var(--text-secondary);
-    font-size: 11px;
-}
-
-.notification-time {
-    margin-top: 5px;
-    color: var(--text-muted);
-    font-size: 10px;
-}
-
-/* -------------------- 24. EMPTY STATES -------------------- */
-
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    padding: 34px 18px;
-
-    color: var(--text-secondary);
-    text-align: center;
-}
-
-.empty-state-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 58px;
-    height: 58px;
-
-    margin-bottom: 13px;
-
-    border-radius: 20px;
-
-    background: var(--surface);
-    box-shadow: var(--shadow-raised);
-
-    font-size: 24px;
-}
-
-.empty-state-title {
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 750;
-}
-
-.empty-state-description {
-    max-width: 260px;
-    margin-top: 6px;
-    font-size: 12px;
-}
-
-/* -------------------- 25. TOASTS -------------------- */
-
-.toast-container {
-    position: fixed;
-    z-index: 500;
-
-    top: calc(var(--safe-top) + 14px);
-    left: 50%;
-    transform: translateX(-50%);
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-
-    width: min(420px, calc(100% - 28px));
-
-    pointer-events: none;
-}
-
-.toast {
-    width: 100%;
-    padding: 13px 16px;
-
-    border: 1px solid var(--border);
-    border-radius: 16px;
-
-    color: var(--text);
-    background: var(--surface-raised);
-
-    box-shadow: var(--shadow-raised);
-
-    font-size: 13px;
-    font-weight: 650;
-    text-align: center;
-
-    animation: toast-enter 0.3s ease both;
-}
-
-/* -------------------- 26. WHAT'S NEW -------------------- */
-
-.update-item {
-    padding: 15px 0;
-    border-bottom: 1px solid var(--divider);
-}
-
-.update-item:last-child {
-    border-bottom: 0;
-}
-
-.update-version {
-    color: var(--accent);
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.update-title {
-    margin-top: 5px;
-    font-size: 14px;
-    font-weight: 750;
-}
-
-.update-description {
-    margin-top: 5px;
-    color: var(--text-secondary);
-    font-size: 12px;
-}
-
-/* -------------------- 27. SCHEDULE MANAGEMENT -------------------- */
-
-.schedule-editor-day {
-    margin-bottom: 17px;
-}
-
-.schedule-editor-title {
-    margin-bottom: 9px;
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.schedule-editor-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-
-    padding: 11px 13px;
-
-    border-bottom: 1px solid var(--divider);
-}
-
-.schedule-editor-item:last-child {
-    border-bottom: 0;
-}
-
-.schedule-editor-item input {
-    min-width: 0;
-    flex: 1;
-}
-
-/* -------------------- 28. ACCESSIBILITY -------------------- */
-
-button,
-a,
-input,
-select,
-textarea {
-    touch-action: manipulation;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .lesson-card:hover,
-    .grade-row:hover,
-    .achievement-card:hover {
-        transform: translateY(-2px);
+   Main application logic
+   Vanilla JavaScript
+========================================================= */
+
+(() => {
+    "use strict";
+
+    /* =====================================================
+       CONFIGURATION
+    ===================================================== */
+
+    const STORAGE_KEY = "schoolOS_3_0";
+
+    // Все настройки XP и уровней находятся здесь.
+    const XP_CONFIG = {
+        homework: 20,
+        excellentGrade: 15,
+        levelBase: 100,
+        levelGrowth: 50
+    };
+
+    const THEMES = ["graphite", "silver", "dark-blue"];
+
+    const ACCENTS = [
+        "#8e9baa",
+        "#8297cf",
+        "#8aa995",
+        "#b59bca",
+        "#c69c83"
+    ];
+
+    const DAYS = [
+        "Понедельник",
+        "Вторник",
+        "Среда",
+        "Четверг",
+        "Пятница"
+    ];
+
+    const DEFAULT_SCHEDULE = [
+        [
+            "Английский язык",
+            "Кембридж",
+            "Геометрия",
+            "Основы дизайна",
+            "Русский язык",
+            "Литература",
+            "Прогулка / обед",
+            "История"
+        ],
+        [
+            "Алгебра",
+            "Химия",
+            "Биология",
+            "География",
+            "Физика",
+            "Теория вероятности",
+            "Прогулка / обед",
+            "Обществознание"
+        ],
+        [
+            "Алгебра",
+            "Английский язык",
+            "Русский язык",
+            "Литература",
+            "Информатика",
+            "ОБЗР",
+            "Прогулка / обед",
+            "История"
+        ],
+        [
+            "Биология",
+            "Геометрия",
+            "География",
+            "История",
+            "Химия",
+            "Кембридж",
+            "Прогулка / обед",
+            "Теннис"
+        ],
+        [
+            "Физкультура",
+            "Русский язык",
+            "Физика",
+            "Алгебра",
+            "Английский язык",
+            "Музыка",
+            "Прогулка / обед",
+            "Технология ИКТ"
+        ]
+    ];
+
+    const ACHIEVEMENTS = [
+        {
+            id: "first-grade",
+            name: "Первый результат",
+            description: "Добавь свою первую оценку.",
+            icon: "graduation-cap",
+            rarity: "common",
+            condition: "Получить первую оценку.",
+            requirement: "Добавь хотя бы одну оценку.",
+            type: "grades",
+            target: 1
+        },
+        {
+            id: "five-grades",
+            name: "Первые пять",
+            description: "Собери первые пять оценок.",
+            icon: "book-open",
+            rarity: "common",
+            condition: "Добавить 5 оценок.",
+            requirement: "Добавь ещё оценки в журнал.",
+            type: "grades",
+            target: 5
+        },
+        {
+            id: "ten-grades",
+            name: "Учебный ритм",
+            description: "В твоём журнале уже десять оценок.",
+            icon: "library",
+            rarity: "common",
+            condition: "Добавить 10 оценок.",
+            requirement: "Добавь 10 оценок.",
+            type: "grades",
+            target: 10
+        },
+        {
+            id: "first-five",
+            name: "Отличный старт",
+            description: "Получи свою первую пятёрку.",
+            icon: "star",
+            rarity: "common",
+            condition: "Получить оценку 5.",
+            requirement: "Получи пятёрку по любому предмету.",
+            type: "fives",
+            target: 1
+        },
+        {
+            id: "five-fives",
+            name: "Отличник",
+            description: "Получи пять пятёрок.",
+            icon: "award",
+            rarity: "rare",
+            condition: "Получить 5 пятёрок.",
+            requirement: "Собери пять пятёрок.",
+            type: "fives",
+            target: 5
+        },
+        {
+            id: "first-homework",
+            name: "Дело сделано",
+            description: "Выполни первое домашнее задание.",
+            icon: "check-circle",
+            rarity: "common",
+            condition: "Выполнить задание.",
+            requirement: "Выполни первое домашнее задание.",
+            type: "completed",
+            target: 1
+        },
+        {
+            id: "five-homework",
+            name: "Дисциплина",
+            description: "Выполни пять домашних заданий.",
+            icon: "clipboard-check",
+            rarity: "common",
+            condition: "Выполнить 5 заданий.",
+            requirement: "Выполни ещё задания.",
+            type: "completed",
+            target: 5
+        },
+        {
+            id: "ten-homework",
+            name: "Системный подход",
+            description: "Выполни десять домашних заданий.",
+            icon: "target",
+            rarity: "rare",
+            condition: "Выполнить 10 заданий.",
+            requirement: "Выполни 10 заданий.",
+            type: "completed",
+            target: 10
+        },
+        {
+            id: "first-level",
+            name: "Новый уровень",
+            description: "Достигни второго уровня.",
+            icon: "trending-up",
+            rarity: "common",
+            condition: "Достичь уровня 2.",
+            requirement: "Получи достаточно XP.",
+            type: "level",
+            target: 2
+        },
+        {
+            id: "level-five",
+            name: "Пятый уровень",
+            description: "Достигни пятого уровня.",
+            icon: "medal",
+            rarity: "rare",
+            condition: "Достичь уровня 5.",
+            requirement: "Продолжай получать опыт.",
+            type: "level",
+            target: 5
+        },
+        {
+            id: "all-subjects",
+            name: "Разносторонний",
+            description: "Получи оценки по пяти разным предметам.",
+            icon: "shapes",
+            rarity: "rare",
+            condition: "Оценки по 5 предметам.",
+            requirement: "Добавь оценки по разным предметам.",
+            type: "subjects",
+            target: 5
+        },
+        {
+            id: "secret-perfect",
+            name: "Безупречная серия",
+            description: "Получи десять пятёрок.",
+            icon: "crown",
+            rarity: "secret",
+            condition: "Получить 10 пятёрок.",
+            requirement: "Собери десять пятёрок.",
+            type: "fives",
+            target: 10,
+            unlock: "five-fives"
+        }
+    ];
+
+
+    /* =====================================================
+       STATE
+    ===================================================== */
+
+    function createInitialState() {
+        return {
+            version: 3,
+
+            onboardingComplete: false,
+
+            profile: {
+                firstname: "",
+                lastname: "",
+                class: "8",
+                year: "2026/2027",
+                specialization: "Общий",
+                avatar: ""
+            },
+
+            settings: {
+                theme: "graphite",
+                accent: "#8e9baa",
+                calendarMode: "weekdays",
+                notifications: true
+            },
+
+            schedule: DEFAULT_SCHEDULE.map(day => [...day]),
+
+            grades: [],
+            homework: [],
+
+            xp: 0,
+            xpEvents: [],
+
+            achievements: [],
+
+            notifications: [],
+
+            lastVisit: new Date().toISOString()
+        };
     }
 
-    .icon-button:hover,
-    .btn:hover {
-        filter: brightness(1.07);
+    let state = loadState();
+
+    let currentTab = "home";
+    let currentDate = new Date();
+    let selectedDay = 0;
+
+    let selectedSubject = null;
+    let selectedLesson = null;
+
+    let scheduleEditorDay = 0;
+    let scheduleDraft = null;
+
+    let analyticsPeriod = "all";
+    let achievementCategory = "all";
+    let homeworkFilter = "all";
+
+    let confirmationCallback = null;
+
+
+    /* =====================================================
+       STORAGE
+    ===================================================== */
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+
+            if (!raw) {
+                return createInitialState();
+            }
+
+            const parsed = JSON.parse(raw);
+            const defaults = createInitialState();
+
+            return {
+                ...defaults,
+                ...parsed,
+
+                profile: {
+                    ...defaults.profile,
+                    ...(parsed.profile || {})
+                },
+
+                settings: {
+                    ...defaults.settings,
+                    ...(parsed.settings || {})
+                },
+
+                schedule: Array.isArray(parsed.schedule)
+                    ? parsed.schedule
+                    : defaults.schedule,
+
+                grades: Array.isArray(parsed.grades)
+                    ? parsed.grades
+                    : [],
+
+                homework: Array.isArray(parsed.homework)
+                    ? parsed.homework
+                    : [],
+
+                xp: Number(parsed.xp) || 0,
+
+                xpEvents: Array.isArray(parsed.xpEvents)
+                    ? parsed.xpEvents
+                    : [],
+
+                achievements: Array.isArray(parsed.achievements)
+                    ? parsed.achievements
+                    : [],
+
+                notifications: Array.isArray(parsed.notifications)
+                    ? parsed.notifications
+                    : []
+            };
+        } catch (error) {
+            console.error("Не удалось загрузить данные:", error);
+            return createInitialState();
+        }
     }
 
-    .menu-item:hover {
-        background: var(--surface);
-    }
-}
-
-/* -------------------- 29. TABLET AND DESKTOP -------------------- */
-
-@media (min-width: 700px) {
-    main,
-    .main-content,
-    .page-content {
-        padding-top: 25px;
-        padding-inline: 28px;
+    function saveState() {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(state)
+            );
+        } catch (error) {
+            console.error("Ошибка сохранения:", error);
+            toast("Не удалось сохранить данные.", "error");
+        }
     }
 
-    .topbar {
-        padding-inline: max(28px, calc((100vw - 900px) / 2));
+
+    /* =====================================================
+       DOM HELPERS
+    ===================================================== */
+
+    const $ = (selector, root = document) =>
+        root.querySelector(selector);
+
+    const $$ = (selector, root = document) =>
+        [...root.querySelectorAll(selector)];
+
+    function byId(id) {
+        return document.getElementById(id);
     }
 
-    .bottom-nav {
-        width: 440px;
+    function setText(id, value) {
+        const element = byId(id);
+        if (element) element.textContent = value;
     }
 
-    .lessons-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    function show(element) {
+        if (element) element.classList.remove("hidden");
     }
 
-    .achievement-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    function hide(element) {
+        if (element) element.classList.add("hidden");
     }
 
-    .analytics-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    function setHTML(id, html) {
+        const element = byId(id);
+        if (element) element.innerHTML = html;
     }
 
-    .modal-overlay {
-        align-items: center;
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
     }
 
-    .modal {
-        border-radius: 27px;
-    }
-}
-
-@media (min-width: 1050px) {
-    :root {
-        --content-width: 900px;
+    function uid() {
+        return crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     }
 
-    .page-title {
-        font-size: 34px;
+    function todayISO() {
+        const date = new Date();
+        date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+        return date.toISOString().slice(0, 10);
     }
 
-    .lessons-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
+    function formatDate(dateString, options = {}) {
+        if (!dateString) return "—";
 
-/* -------------------- 30. SMALL PHONES -------------------- */
+        const date = new Date(`${dateString}T12:00:00`);
 
-@media (max-width: 370px) {
-    main,
-    .main-content,
-    .page-content {
-        padding-inline: 13px;
-    }
+        if (Number.isNaN(date.getTime())) return "—";
 
-    .calendar {
-        padding: 12px 9px;
+        return date.toLocaleDateString("ru-RU", {
+            day: "numeric",
+            month: "long",
+            ...options
+        });
     }
 
-    .calendar-day {
-        min-height: 57px;
+    function getMonday(date) {
+        const result = new Date(date);
+        const day = result.getDay() || 7;
+
+        result.setDate(result.getDate() - day + 1);
+        result.setHours(12, 0, 0, 0);
+
+        return result;
     }
 
-    .calendar-day-name {
-        font-size: 10px;
+    function addDays(date, amount) {
+        const result = new Date(date);
+        result.setDate(result.getDate() + amount);
+        return result;
     }
 
-    .nav-item {
-        font-size: 9px;
+    function weekdayIndex(date) {
+        return (date.getDay() + 6) % 7;
     }
 
-    .analytics-grid {
-        gap: 8px;
+    function getAllSubjects() {
+        const subjects = new Set();
+
+        state.schedule.forEach(day => {
+            day.forEach(subject => {
+                if (subject && subject !== "Прогулка / обед") {
+                    subjects.add(subject);
+                }
+            });
+        });
+
+        state.grades.forEach(grade => subjects.add(grade.subject));
+        state.homework.forEach(task => subjects.add(task.subject));
+
+        return [...subjects].filter(Boolean).sort((a, b) =>
+            a.localeCompare(b, "ru")
+        );
     }
 
-    .stat-card {
-        padding: 12px;
+    function getAverage(grades) {
+        if (!grades.length) return null;
+
+        const total = grades.reduce(
+            (sum, grade) => sum + Number(grade.value),
+            0
+        );
+
+        return total / grades.length;
     }
 
-    .achievement-grid {
-        gap: 8px;
-    }
-}
-
-/* -------------------- 31. ANIMATIONS -------------------- */
-
-@keyframes page-enter {
-    from {
-        opacity: 0;
-        transform: translateY(7px);
+    function formatAverage(value) {
+        return value === null || value === undefined
+            ? "—"
+            : value.toFixed(2);
     }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+    function getLevelInfo(xp = state.xp) {
+        let level = 1;
+        let remaining = xp;
 
-@keyframes toast-enter {
-    from {
-        opacity: 0;
-        transform: translateY(-9px) scale(0.98);
-    }
+        while (remaining >= XP_CONFIG.levelBase +
+            (level - 1) * XP_CONFIG.levelGrowth) {
 
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
+            remaining -= XP_CONFIG.levelBase +
+                (level - 1) * XP_CONFIG.levelGrowth;
 
-@keyframes fade-in {
-    from {
-        opacity: 0;
-    }
+            level++;
+        }
 
-    to {
-        opacity: 1;
-    }
-}
+        const required = XP_CONFIG.levelBase +
+            (level - 1) * XP_CONFIG.levelGrowth;
 
-@keyframes scale-in {
-    from {
-        opacity: 0;
-        transform: scale(0.96);
+        return {
+            level,
+            current: remaining,
+            required,
+            remaining: required - remaining,
+            progress: Math.min(100, remaining / required * 100)
+        };
     }
 
-    to {
-        opacity: 1;
-        transform: scale(1);
+
+    /* =====================================================
+       TOASTS
+    ===================================================== */
+
+    function toast(message, type = "success") {
+        const container = byId("toast-container");
+        if (!container) return;
+
+        const item = document.createElement("div");
+        item.className = `toast toast-${type}`;
+        item.textContent = message;
+
+        container.appendChild(item);
+
+        requestAnimationFrame(() => {
+            item.classList.add("visible");
+        });
+
+        setTimeout(() => {
+            item.classList.remove("visible");
+
+            setTimeout(() => item.remove(), 300);
+        }, 3000);
     }
-}
 
-.animate-fade {
-    animation: fade-in 0.3s ease both;
-}
 
-.animate-scale {
-    animation: scale-in 0.3s ease both;
-}
+    /* =====================================================
+       ICONS
+    ===================================================== */
 
-/* -------------------- 32. REDUCED MOTION -------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+        }
     }
-}
 
-/* -------------------- END -------------------- */
+
+    /* =====================================================
+       NAVIGATION
+    ===================================================== */
+
+    const PAGE_IDS = {
+        home: "home-tab",
+        grades: "grades-tab",
+        analytics: "analytics-tab",
+        profile: "profile-tab",
+        "subject-detail": "subject-detail-screen",
+        achievements: "achievements-screen",
+        settings: "settings-screen",
+        "schedule-editor": "schedule-editor-screen",
+        "whats-new": "whats-new-screen",
+        notifications: "notifications-screen",
+        homework: "homework-screen"
+    };
+
+    function navigate(page) {
+        const targetId = PAGE_IDS[page];
+        if (!targetId) return;
+
+        currentTab = page;
+
+        $$(".tab-screen").forEach(screen => {
+            screen.classList.toggle("active", screen.id === targetId);
+            screen.classList.toggle("hidden", screen.id !== targetId);
+        });
+
+        $$(".nav-item").forEach((item, index) => {
+            const active = item.dataset.target === page;
+
+            item.classList.toggle("active", active);
+
+            if (active) {
+                item.setAttribute("aria-current", "page");
+            } else {
+                item.removeAttribute("aria-current");
+            }
+
+            if (active) {
+                const indicator = byId("navigation-indicator");
+                if (indicator) {
+                    indicator.style.setProperty("--nav-index", index);
+                }
+            }
+        });
+
+        const bottomNav = byId("bottom-navigation");
+
+        if (bottomNav) {
+            bottomNav.classList.toggle(
+                "nav-hidden",
+                !["home", "grades", "analytics", "profile"].includes(page)
+            );
+        }
+
+        closeSidebar();
+
+        renderCurrentPage();
+        refreshIcons();
+
+        if (byId("app-content")) {
+            byId("app-content").scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+    }
+
+    function renderCurrentPage() {
+        switch (currentTab) {
+            case "home":
+                renderCalendar();
+                renderLessons();
+                break;
+
+            case "grades":
+                renderGrades();
+                break;
+
+            case "analytics":
+                renderAnalytics();
+                break;
+
+            case "profile":
+                renderProfile();
+                break;
+
+            case "subject-detail":
+                renderSubjectDetail();
+                break;
+
+            case "achievements":
+                renderAchievements();
+                break;
+
+            case "schedule-editor":
+                renderScheduleEditor();
+                break;
+
+            case "notifications":
+                renderNotifications();
+                break;
+
+            case "homework":
+                renderHomework();
+                break;
+        }
+    }
+
+
+    /* =====================================================
+       ONBOARDING
+    ===================================================== */
+
+    function showScreen(id) {
+        [
+            "welcome-screen",
+            "registration-screen",
+            "profile-setup-screen"
+        ].forEach(screenId => {
+            const element = byId(screenId);
+            if (!element) return;
+
+            element.classList.toggle("hidden", screenId !== id);
+        });
+
+        hide(byId("main-app"));
+    }
+
+    function finishOnboarding() {
+        state.onboardingComplete = true;
+        saveState();
+
+        hide(byId("welcome-screen"));
+        hide(byId("registration-screen"));
+        hide(byId("profile-setup-screen"));
+
+        show(byId("main-app"));
+
+        applySettings();
+        renderEverything();
+        navigate("home");
+    }
+
+    function handleRegistration(event) {
+        event.preventDefault();
+
+        const firstname = byId("register-firstname").value.trim();
+        const lastname = byId("register-lastname").value.trim();
+        const studentClass = byId("register-class").value;
+        const year = byId("register-year").value;
+        const specialization = byId("register-specialization").value;
+
+        if (!firstname || !lastname || !studentClass ||
+            !year || !specialization) {
+            toast("Заполни все поля.", "error");
+            return;
+        }
+
+        state.profile = {
+            ...state.profile,
+            firstname,
+            lastname,
+            class: studentClass,
+            year,
+            specialization
+        };
+
+        saveState();
+
+        showScreen("profile-setup-screen");
+    }
+
+    function handleAvatar(file) {
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            toast("Выбери файл изображения.", "error");
+            return;
+        }
+
+        if (file.size > 3 * 1024 * 1024) {
+            toast("Размер фотографии не должен превышать 3 МБ.", "error");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            state.profile.avatar = reader.result;
+
+            saveState();
+            renderAvatars();
+
+            const preview = byId("setup-avatar-preview");
+
+            if (preview) {
+                preview.innerHTML = `
+                    <img src="${reader.result}" alt="Аватар">
+                `;
+            }
+
+            toast("Фотография обновлена.");
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+
+    /* =====================================================
+       PROFILE
+    ===================================================== */
+
+    function renderAvatars() {
+        const avatar = state.profile.avatar;
+
+        const pairs = [
+            ["topbar-avatar-image", "topbar-avatar"],
+            ["profile-avatar-image", "profile-avatar"],
+            ["sidebar-avatar-image", "sidebar-avatar"]
+        ];
+
+        pairs.forEach(([imageId, wrapperId]) => {
+            const image = byId(imageId);
+            const wrapper = byId(wrapperId);
+
+            if (!image || !wrapper) return;
+
+            if (avatar) {
+                image.src = avatar;
+                show(image);
+                const icon = $("i", wrapper);
+                if (icon) hide(icon);
+            } else {
+                image.removeAttribute("src");
+                hide(image);
+
+                const icon = $("i", wrapper);
+                if (icon) show(icon);
+            }
+        });
+    }
+
+    function renderProfile() {
+        const profile = state.profile;
+        const fullName = `${profile.firstname} ${profile.lastname}`.trim();
+
+        setText("profile-fullname", fullName || "Пользователь");
+        setText("profile-class", `${profile.class} класс`);
+        setText("profile-specialization", profile.specialization);
+
+        setText("profile-info-firstname", profile.firstname || "—");
+        setText("profile-info-lastname", profile.lastname || "—");
+        setText("profile-info-year", profile.year || "—");
+        setText("profile-info-specialization", profile.specialization || "—");
+
+        setText("sidebar-user-name", fullName || "Пользователь");
+        setText("sidebar-user-class", `${profile.class} класс`);
+
+        const level = getLevelInfo();
+
+        setText("profile-level", level.level);
+        setText("profile-xp", `${state.xp} XP`);
+        setText(
+            "profile-xp-next",
+            `${level.remaining} XP до следующего уровня`
+        );
+
+        const progress = byId("profile-xp-progress");
+        const fill = byId("profile-xp-fill");
+
+        if (progress) {
+            progress.setAttribute(
+                "aria-valuenow",
+                Math.round(level.progress)
+            );
+        }
+
+        if (fill) {
+            fill.style.width = `${level.progress}%`;
+        }
+
+        const completed = state.homework.filter(task => task.completed).length;
+        const unlocked = state.achievements.length;
+
+        setText("profile-average", formatAverage(getAverage(state.grades)));
+        setText("profile-grades-count", state.grades.length);
+        setText("profile-tasks-count", completed);
+        setText("profile-achievements-count", unlocked);
+
+        renderAchievementPreview();
+        renderAvatars();
+    }
+
+    function openProfileEditor() {
+        byId("edit-firstname").value = state.profile.firstname;
+        byId("edit-lastname").value = state.profile.lastname;
+        byId("edit-class").value = state.profile.class;
+        byId("edit-year").value = state.profile.year;
+        byId("edit-specialization").value = state.profile.specialization;
+
+        openModal("profile-modal-overlay");
+    }
+
+    function handleProfileEdit(event) {
+        event.preventDefault();
+
+        state.profile.firstname = byId("edit-firstname").value.trim();
+        state.profile.lastname = byId("edit-lastname").value.trim();
+        state.profile.class = byId("edit-class").value;
+        state.profile.year = byId("edit-year").value;
+        state.profile.specialization = byId("edit-specialization").value;
+
+        saveState();
+        closeModal("profile-modal-overlay");
+
+        renderProfile();
+        toast("Профиль обновлён.");
+    }
+
+
+    /* =====================================================
+       THEMES AND SETTINGS
+    ===================================================== */
+
+    function applySettings() {
+        const theme = THEMES.includes(state.settings.theme)
+            ? state.settings.theme
+            : "graphite";
+
+        document.documentElement.dataset.theme = theme;
+
+        document.documentElement.style.setProperty(
+            "--accent",
+            state.settings.accent
+        );
+
+        $$(".theme-option").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.theme === theme
+            );
+        });
+
+        $$(".accent-option").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.accent === state.settings.accent
+            );
+        });
+
+        $$(".calendar-mode-option").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.calendarMode === state.settings.calendarMode
+            );
+        });
+
+        const notificationToggle = byId("internal-notifications-toggle");
+
+        if (notificationToggle) {
+            notificationToggle.checked = state.settings.notifications;
+        }
+
+        const colorInput = byId("custom-accent-color");
+
+        if (colorInput) {
+            colorInput.value = state.settings.accent;
+        }
+
+        renderCalendar();
+    }
+
+    function changeTheme(theme) {
+        if (!THEMES.includes(theme)) return;
+
+        state.settings.theme = theme;
+
+        saveState();
+        applySettings();
+
+        toast(`Тема ${theme} применена.`);
+    }
+
+    function changeAccent(color) {
+        if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+
+        state.settings.accent = color;
+
+        saveState();
+        applySettings();
+    }
+
+    function changeCalendarMode(mode) {
+        if (!["weekdays", "dates"].includes(mode)) return;
+
+        state.settings.calendarMode = mode;
+
+        saveState();
+        applySettings();
+        renderCalendar();
+
+        toast("Режим календаря изменён.");
+    }
+
+
+    /* =====================================================
+       CALENDAR
+    ===================================================== */
+
+    function renderCalendar() {
+        const mode = state.settings.calendarMode;
+
+        const weekdays = byId("calendar-weekdays");
+        const dates = byId("calendar-dates");
+        const controls = byId("calendar-controls");
+
+        if (!weekdays || !dates) return;
+
+        weekdays.classList.toggle("hidden", mode !== "weekdays");
+        dates.classList.toggle("hidden", mode !== "dates");
+
+        if (controls) {
+            controls.classList.toggle("hidden", mode !== "dates");
+        }
+
+        const monday = getMonday(currentDate);
+        const friday = addDays(monday, 4);
+
+        const monthTitle = monday.toLocaleDateString("ru-RU", {
+            month: "long"
+        });
+
+        setText(
+            "calendar-month-title",
+            mode === "weekdays"
+                ? "Расписание"
+                : monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1)
+        );
+
+        setText(
+            "calendar-year-title",
+            mode === "dates"
+                ? monday.getFullYear()
+                : ""
+        );
+
+        if (mode === "weekdays") {
+            $$(".calendar-day", weekdays).forEach((button, index) => {
+                button.classList.toggle("active", index === selectedDay);
+            });
+
+            const indicator = byId("calendar-indicator");
+
+            if (indicator) {
+                indicator.style.setProperty("--calendar-index", selectedDay);
+            }
+        } else {
+            const buttons = $$(".calendar-date", dates);
+
+            buttons.forEach((button, index) => {
+                const date = addDays(monday, index);
+                const iso = date.toISOString().slice(0, 10);
+
+                button.dataset.date = iso;
+                button.classList.toggle(
+                    "active",
+                    iso === currentDate.toISOString().slice(0, 10)
+                );
+
+                const number = $(".date-number", button);
+                const weekday = $(".date-weekday", button);
+
+                if (number) number.textContent = `${date.getDate()}-е`;
+                if (weekday) {
+                    weekday.textContent = DAYS[index];
+                }
+            });
+
+            const index = weekdayIndex(currentDate);
+
+            const indicator = byId("calendar-date-indicator");
+
+            if (indicator) {
+                indicator.style.setProperty("--calendar-index", index);
+            }
+
+            selectedDay = index;
+        }
+
+        renderLessons();
+    }
+
+    function renderLessons() {
+        const list = byId("lessons-list");
+        if (!list) return;
+
+        const mode = state.settings.calendarMode;
+
+        let date = currentDate;
+
+        if (mode === "weekdays") {
+            date = getMonday(currentDate);
+            date = addDays(date, selectedDay);
+        }
+
+        const index = weekdayIndex(date);
+        const subjects = state.schedule[index] || [];
+
+        setText("lessons-day-title", DAYS[index]);
+
+        setText(
+            "lessons-date-subtitle",
+            date.toLocaleDateString("ru-RU", {
+                day: "numeric",
+                month: "long"
+            })
+        );
+
+        list.innerHTML = "";
+
+        const lessons = subjects.filter(Boolean);
+
+        lessons.forEach((subject, lessonIndex) => {
+            const isBreak = subject === "Прогулка / обед";
+
+            const card = document.createElement("button");
+
+            card.type = "button";
+            card.className = `lesson-card${isBreak ? " lesson-break" : ""}`;
+
+            card.innerHTML = `
+                <span class="lesson-number">${lessonIndex + 1}</span>
+                <span class="lesson-information">
+                    <strong>${escapeHTML(subject)}</strong>
+                    <small>${isBreak ? "Перерыв" : "Открыть предмет"}</small>
+                </span>
+                <i data-lucide="${isBreak ? "coffee" : "chevron-right"}"></i>
+            `;
+
+            if (!isBreak) {
+                card.addEventListener("click", () => {
+                    selectedLesson = {
+                        subject,
+                        day: index,
+                        number: lessonIndex + 1,
+                        date: date.toISOString().slice(0, 10)
+                    };
+
+                    openLessonModal();
+                });
+            } else {
+                card.disabled = true;
+            }
+
+            list.appendChild(card);
+        });
+
+        const empty = byId("lessons-empty");
+
+        if (empty) {
+            empty.classList.toggle("hidden", lessons.length > 0);
+        }
+
+        refreshIcons();
+    }
+
+    function changeWeek(amount) {
+        currentDate = addDays(currentDate, amount * 7);
+        renderCalendar();
+    }
+
+
+    /* =====================================================
+       MODALS
+    ===================================================== */
+
+    function openModal(id) {
+        const element = byId(id);
+        if (!element) return;
+
+        show(element);
+        document.body.classList.add("modal-open");
+
+        refreshIcons();
+    }
+
+    function closeModal(id) {
+        const element = byId(id);
+        if (!element) return;
+
+        hide(element);
+
+        if (!$(".modal-overlay:not(.hidden)")) {
+            document.body.classList.remove("modal-open");
+        }
+    }
+
+    function closeAllModals() {
+        $$(".modal-overlay").forEach(modal => hide(modal));
+        document.body.classList.remove("modal-open");
+    }
+
+    function setupModalClosers() {
+        $$("[data-close-modal]").forEach(button => {
+            button.addEventListener("click", () => {
+                closeModal(button.dataset.closeModal);
+            });
+        });
+
+        $$(".modal-overlay").forEach(overlay => {
+            overlay.addEventListener("click", event => {
+                if (event.target === overlay) {
+                    closeModal(overlay.id);
+                }
+            });
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeAllModals();
+                closeSidebar();
+            }
+        });
+    }
+
+
+    /* =====================================================
+       LESSON MODAL
+    ===================================================== */
+
+    function openLessonModal() {
+        if (!selectedLesson) return;
+
+        setText("lesson-modal-title", selectedLesson.subject);
+        setText("lesson-modal-day", DAYS[selectedLesson.day]);
+        setText("lesson-modal-number", selectedLesson.number);
+
+        renderLessonModalLists();
+
+        openModal("lesson-modal-overlay");
+    }
+
+    function renderLessonModalLists() {
+        if (!selectedLesson) return;
+
+        const subject = selectedLesson.subject;
+
+        const grades = state.grades
+            .filter(grade => grade.subject === subject)
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+        const homework = state.homework
+            .filter(task => task.subject === subject)
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+        const gradeList = byId("lesson-grades-list");
+        const homeworkList = byId("lesson-homework-list");
+
+        if (gradeList) {
+            gradeList.innerHTML = grades.length
+                ? grades.slice(0, 5).map(grade => `
+                    <div class="lesson-grade-item">
+                        <strong>${grade.value}</strong>
+                        <span>${escapeHTML(formatDate(grade.date))}</span>
+                    </div>
+                `).join("")
+                : `<p class="muted-text">Оценок пока нет.</p>`;
+        }
+
+        if (homeworkList) {
+            homeworkList.innerHTML = homework.length
+                ? homework.slice(0, 5).map(task => `
+                    <div class="lesson-homework-item">
+                        <span>${escapeHTML(task.description)}</span>
+                        <small>${task.completed ? "Выполнено" : "Активно"}</small>
+                    </div>
+                `).join("")
+                : `<p class="muted-text">Домашних заданий пока нет.</p>`;
+        }
+
+        refreshIcons();
+    }
+
+
+    /* =====================================================
+       GRADES
+    ===================================================== */
+
+    function populateSubjectSelects() {
+        const subjects = getAllSubjects();
+
+        ["grade-subject", "homework-subject", "schedule-lesson-name"]
+            .forEach(id => {
+                const select = byId(id);
+                if (!select) return;
+
+                const current = select.value;
+
+                select.innerHTML = `
+                    <option value="" disabled selected>Выбери предмет</option>
+                    ${subjects.map(subject => `
+                        <option value="${escapeHTML(subject)}">
+                            ${escapeHTML(subject)}
+                        </option>
+                    `).join("")}
+                `;
+
+                if (subjects.includes(current)) {
+                    select.value = current;
+                }
+            });
+    }
+
+    function openGradeModal(subject = "", grade = null) {
+        populateSubjectSelects();
+
+        byId("grade-form").reset();
+
+        byId("grade-edit-id").value = grade?.id || "";
+        byId("grade-subject").value = grade?.subject || subject || "";
+        byId("grade-value").value = grade?.value || "";
+        byId("grade-date").value = grade?.date || todayISO();
+        byId("grade-comment").value = grade?.comment || "";
+
+        setText(
+            "grade-modal-title",
+            grade ? "Редактировать оценку" : "Новая оценка"
+        );
+
+        const deleteButton = byId("delete-grade-button");
+
+        if (deleteButton) {
+            deleteButton.classList.toggle("hidden", !grade);
+        }
+
+        openModal("grade-modal-overlay");
+    }
+
+    function handleGradeSubmit(event) {
+        event.preventDefault();
+
+        const id = byId("grade-edit-id").value;
+        const subject = byId("grade-subject").value;
+        const value = Number(byId("grade-value").value);
+        const date = byId("grade-date").value;
+        const comment = byId("grade-comment").value.trim();
+
+        if (!subject || ![2, 3, 4, 5].includes(value) || !date) {
+            toast("Проверь данные оценки.", "error");
+            return;
+        }
+
+        if (id) {
+            const existing = state.grades.find(item => item.id === id);
+
+            if (existing) {
+                existing.subject = subject;
+                existing.value = value;
+                existing.date = date;
+                existing.comment = comment;
+            }
+        } else {
+            const grade = {
+                id: uid(),
+                subject,
+                value,
+                date,
+                comment,
+                createdAt: new Date().toISOString()
+            };
+
+            state.grades.push(grade);
+
+            if (value === 5) {
+                awardXPOnce(`grade-${grade.id}`, XP_CONFIG.excellentGrade);
+            }
+
+            addNotification(
+                "Новая оценка",
+                `${subject}: ${value}`,
+                "graduation-cap"
+            );
+        }
+
+        saveState();
+        closeModal("grade-modal-overlay");
+
+        updateAchievements();
+        renderEverything();
+
+        if (selectedLesson) {
+            renderLessonModalLists();
+        }
+
+        toast(id ? "Оценка обновлена." : "Оценка добавлена.");
+    }
+
+    function deleteGrade() {
+        const id = byId("grade-edit-id").value;
+        if (!id) return;
+
+        confirmAction(
+            "Удалить оценку?",
+            "Эта запись будет удалена из журнала.",
+            () => {
+                state.grades = state.grades.filter(item => item.id !== id);
+
+                saveState();
+                closeModal("grade-modal-overlay");
+
+                renderEverything();
+                toast("Оценка удалена.");
+            }
+        );
+    }
+
+    function renderGrades() {
+        const average = getAverage(state.grades);
+
+        setText("grades-average", formatAverage(average));
+        setText("grades-count", state.grades.length);
+
+        const subjects = getAllSubjects();
+
+        const subjectContainer = byId("subject-grades-list");
+
+        if (subjectContainer) {
+            const grouped = subjects.map(subject => {
+                const grades = state.grades.filter(
+                    grade => grade.subject === subject
+                );
+
+                return {
+                    subject,
+                    grades,
+                    average: getAverage(grades)
+                };
+            }).filter(item => item.grades.length);
+
+            subjectContainer.innerHTML = grouped.length
+                ? grouped.map(item => `
+                    <button
+                        type="button"
+                        class="subject-grade-card"
+                        data-subject="${escapeHTML(item.subject)}"
+                    >
+                        <span>
+                            <strong>${escapeHTML(item.subject)}</strong>
+                            <small>${item.grades.length} оценок</small>
+                        </span>
+                        <strong>${formatAverage(item.average)}</strong>
+                    </button>
+                `).join("")
+                : `<p class="muted-text">Добавленные оценки появятся здесь.</p>`;
+
+            $$("[data-subject]", subjectContainer).forEach(button => {
+                button.addEventListener("click", () => {
+                    openSubjectDetail(button.dataset.subject);
+                });
+            });
+        }
+
+        const sorted = [...state.grades].sort((a, b) =>
+            b.date.localeCompare(a.date)
+        );
+
+        const history = byId("grade-history-list");
+
+        if (history) {
+            history.innerHTML = sorted.length
+                ? sorted.map(grade => `
+                    <button
+                        type="button"
+                        class="grade-history-item"
+                        data-grade-id="${grade.id}"
+                    >
+                        <span class="grade-history-value grade-${grade.value}">
+                            ${grade.value}
+                        </span>
+
+                        <span class="grade-history-info">
+                            <strong>${escapeHTML(grade.subject)}</strong>
+                            <small>${escapeHTML(formatDate(grade.date))}</small>
+                            ${grade.comment
+                                ? `<small>${escapeHTML(grade.comment)}</small>`
+                                : ""}
+                        </span>
+
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                `).join("")
+                : "";
+        }
+
+        const empty = byId("grades-empty");
+        if (empty) empty.classList.toggle("hidden", sorted.length > 0);
+
+        const subjectFilter = byId("grade-subject");
+        if (subjectFilter) populateSubjectSelects();
+
+        refreshIcons();
+    }
+
+
+    /* =====================================================
+       SUBJECT DETAILS
+    ===================================================== */
+
+    function openSubjectDetail(subject) {
+        selectedSubject = subject;
+        navigate("subject-detail");
+    }
+
+    function renderSubjectDetail() {
+        if (!selectedSubject) return;
+
+        const grades = state.grades
+            .filter(grade => grade.subject === selectedSubject)
+            .sort((a, b) => a.date.localeCompare(b.date));
+
+        const average = getAverage(grades);
+
+        setText("subject-detail-title", selectedSubject);
+        setText("subject-detail-average", formatAverage(average));
+
+        const gauge = byId("subject-gauge-progress");
+
+        if (gauge) {
+            gauge.style.strokeDasharray =
+                `${average ? average / 5 * 100 : 0} 100`;
+        }
+
+        const history = byId("subject-grade-history");
+
+        if (history) {
+            history.innerHTML = grades.length
+                ? [...grades].reverse().map(grade => `
+                    <button
+                        type="button"
+                        class="grade-history-item"
+                        data-grade-id="${grade.id}"
+                    >
+                        <span class="grade-history-value grade-${grade.value}">
+                            ${grade.value}
+                        </span>
+                        <span class="grade-history-info">
+                            <strong>${escapeHTML(formatDate(grade.date))}</strong>
+                            <small>${escapeHTML(grade.comment || "Оценка")}</small>
+                        </span>
+                        <i data-lucide="pencil"></i>
+                    </button>
+                `).join("")
+                : `<p class="muted-text">По этому предмету пока нет оценок.</p>`;
+        }
+
+        drawSubjectChart(grades);
+        refreshIcons();
+    }
+
+    function drawSubjectChart(grades) {
+        const line = byId("subject-chart-line");
+        const area = byId("subject-chart-area");
+        const points = byId("subject-chart-points");
+        const grid = byId("subject-chart-grid");
+
+        if (!line || !area || !points || !grid) return;
+
+        if (!grades.length) {
+            line.setAttribute("d", "");
+            area.setAttribute("d", "");
+            points.innerHTML = "";
+            grid.innerHTML = "";
+            return;
+        }
+
+        const width = 340;
+        const height = 180;
+        const padding = 24;
+
+        const values = grades.map(item => Number(item.value));
+
+        const coords = values.map((value, index) => ({
+            x: values.length === 1
+                ? width / 2
+                : padding + index / (values.length - 1) * (width - padding * 2),
+
+            y: height - padding -
+                (value - 2) / 3 * (height - padding * 2)
+        }));
+
+        const path = coords.map((point, index) =>
+            `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+        ).join(" ");
+
+        line.setAttribute("d", path);
+
+        area.setAttribute(
+            "d",
+            `${path} L ${coords[coords.length - 1].x} ${height - padding} L ${coords[0].x} ${height - padding} Z`
+        );
+
+        points.innerHTML = coords.map(point => `
+            <circle cx="${point.x}" cy="${point.y}" r="4"></circle>
+        `).join("");
+
+        grid.innerHTML = [2, 3, 4, 5].map(value => {
+            const y = height - padding -
+                (value - 2) / 3 * (height - padding * 2);
+
+            return `
+                <line x1="${padding}" y1="${y}" x2="${width - padding}" y2="${y}"></line>
+            `;
+        }).join("");
+    }
+
+
+    /* =====================================================
+       ANALYTICS
+    ===================================================== */
+
+    function getPeriodGrades() {
+        const now = new Date();
+
+        return state.grades.filter(grade => {
+            const date = new Date(`${grade.date}T12:00:00`);
+
+            if (analyticsPeriod === "week") {
+                const weekAgo = addDays(now, -7);
+                return date >= weekAgo && date <= now;
+            }
+
+            if (analyticsPeriod === "month") {
+                const monthAgo = new Date(now);
+                monthAgo.setMonth(monthAgo.getMonth() - 1);
+
+                return date >= monthAgo && date <= now;
+            }
+
+            return true;
+        });
+    }
+
+    function renderAnalytics() {
+        const grades = getPeriodGrades();
+        const average = getAverage(grades);
+
+        setText("analytics-average", formatAverage(average));
+        setText("analytics-grade-count", grades.length);
+
+        const gauge = byId("gauge-progress");
+
+        if (gauge) {
+            const progress = average ? average / 5 * 100 : 0;
+            gauge.style.strokeDasharray = `${progress} 100`;
+        }
+
+        const chronological = [...grades].sort((a, b) =>
+            a.date.localeCompare(b.date)
+        );
+
+        let change = "—";
+
+        if (chronological.length >= 2) {
+            const midpoint = Math.floor(chronological.length / 2);
+
+            const first = getAverage(chronological.slice(0, midpoint));
+            const second = getAverage(chronological.slice(midpoint));
+
+            const difference = second - first;
+
+            change = `${difference > 0 ? "+" : ""}${difference.toFixed(2)}`;
+        }
+
+        setText("analytics-change", change);
+
+        const subjects = getAllSubjects();
+        const container = byId("subject-analytics-list");
+
+        if (container) {
+            const data = subjects.map(subject => {
+                const subjectGrades = grades.filter(
+                    grade => grade.subject === subject
+                );
+
+                return {
+                    subject,
+                    average: getAverage(subjectGrades),
+                    count: subjectGrades.length
+                };
+            }).filter(item => item.count);
+
+            container.innerHTML = data.length
+                ? data.map(item => `
+                    <button
+                        type="button"
+                        class="subject-analytics-card"
+                        data-subject="${escapeHTML(item.subject)}"
+                    >
+                        <span>
+                            <strong>${escapeHTML(item.subject)}</strong>
+                            <small>${item.count} оценок</small>
+                        </span>
+
+                        <strong>${formatAverage(item.average)}</strong>
+
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                `).join("")
+                : `<p class="muted-text">Пока недостаточно данных для аналитики.</p>`;
+
+            $$("[data-subject]", container).forEach(button => {
+                button.addEventListener("click", () => {
+                    openSubjectDetail(button.dataset.subject);
+                });
+            });
+        }
+
+        $$(".period-option").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.period === analyticsPeriod
+            );
+        });
+
+        refreshIcons();
+    }
+
+
+    /* =====================================================
+       XP AND LEVELS
+    ===================================================== */
+
+    function awardXPOnce(eventId, amount) {
+        if (state.xpEvents.includes(eventId)) return false;
+
+        const oldLevel = getLevelInfo().level;
+
+        state.xpEvents.push(eventId);
+        state.xp += amount;
+
+        const newLevel = getLevelInfo().level;
+
+        if (newLevel > oldLevel) {
+            addNotification(
+                "Новый уровень!",
+                `Ты достиг ${newLevel} уровня.`,
+                "award"
+            );
+
+            toast(`Новый уровень: ${newLevel}!`);
+        }
+
+        saveState();
+        return true;
+    }
+
+
+    /* =====================================================
+       HOMEWORK
+    ===================================================== */
+
+    function openHomeworkModal(subject = "", task = null) {
+        populateSubjectSelects();
+
+        byId("homework-form").reset();
+
+        byId("homework-edit-id").value = task?.id || "";
+        byId("homework-subject").value = task?.subject || subject || "";
+        byId("homework-date").value = task?.date || todayISO();
+        byId("homework-description").value = task?.description || "";
+
+        setText(
+            "homework-modal-title",
+            task ? "Редактировать задание" : "Новое задание"
+        );
+
+        const deleteButton = byId("delete-homework-button");
+
+        if (deleteButton) {
+            deleteButton.classList.toggle("hidden", !task);
+        }
+
+        openModal("homework-modal-overlay");
+    }
+
+    function handleHomeworkSubmit(event) {
+        event.preventDefault();
+
+        const id = byId("homework-edit-id").value;
+        const subject = byId("homework-subject").value;
+        const date = byId("homework-date").value;
+        const description = byId("homework-description").value.trim();
+
+        if (!subject || !date || !description) {
+            toast("Заполни все поля.", "error");
+            return;
+        }
+
+        if (id) {
+            const task = state.homework.find(item => item.id === id);
+
+            if (task) {
+                task.subject = subject;
+                task.date = date;
+                task.description = description;
+            }
+        } else {
+            state.homework.push({
+                id: uid(),
+                subject,
+                date,
+                description,
+                completed: false,
+                createdAt: new Date().toISOString()
+            });
+        }
+
+        saveState();
+        closeModal("homework-modal-overlay");
+
+        renderEverything();
+        toast(id ? "Задание обновлено." : "Задание добавлено.");
+    }
+
+    function toggleHomework(id, completed) {
+        const task = state.homework.find(item => item.id === id);
+        if (!task) return;
+
+        if (task.completed === completed) return;
+
+        task.completed = completed;
+
+        if (completed) {
+            awardXPOnce(`homework-${task.id}`, XP_CONFIG.homework);
+
+            addNotification(
+                "Задание выполнено",
+                `${task.subject}: ${task.description}`,
+                "check-circle"
+            );
+        }
+
+        saveState();
+
+        updateAchievements();
+        renderEverything();
+
+        toast(
+            completed
+                ? `Получено ${XP_CONFIG.homework} XP`
+                : "Статус задания изменён."
+        );
+    }
+
+    function deleteHomework() {
+        const id = byId("homework-edit-id").value;
+        if (!id) return;
+
+        confirmAction(
+            "Удалить задание?",
+            "Задание будет удалено без возможности восстановления.",
+            () => {
+                state.homework = state.homework.filter(item => item.id !== id);
+
+                saveState();
+                closeModal("homework-modal-overlay");
+
+                renderEverything();
+                toast("Задание удалено.");
+            }
+        );
+    }
+
+    function renderHomework() {
+        const tasks = [...state.homework].sort((a, b) =>
+            a.date.localeCompare(b.date)
+        );
+
+        const completed = tasks.filter(task => task.completed).length;
+
+        setText("homework-total", tasks.length);
+        setText("homework-completed", completed);
+
+        const filtered = tasks.filter(task => {
+            if (homeworkFilter === "active") return !task.completed;
+            if (homeworkFilter === "completed") return task.completed;
+            return true;
+        });
+
+        const list = byId("homework-list");
+
+        if (list) {
+            list.innerHTML = filtered.map(task => `
+                <div class="homework-card ${task.completed ? "completed" : ""}">
+                    <label class="homework-checkbox">
+                        <input
+                            type="checkbox"
+                            data-homework-toggle="${task.id}"
+                            ${task.completed ? "checked" : ""}
+                        >
+                        <span></span>
+                    </label>
+
+                    <button
+                        type="button"
+                        class="homework-card-content"
+                        data-homework-edit="${task.id}"
+                    >
+                        <strong>${escapeHTML(task.subject)}</strong>
+                        <span>${escapeHTML(task.description)}</span>
+                        <small>${escapeHTML(formatDate(task.date))}</small>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="icon-button"
+                        data-homework-edit="${task.id}"
+                        aria-label="Редактировать"
+                    >
+                        <i data-lucide="pencil"></i>
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        const empty = byId("homework-empty");
+
+        if (empty) {
+            empty.classList.toggle("hidden", filtered.length > 0);
+        }
+
+        $$(".homework-filter").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.homeworkFilter === homeworkFilter
+            );
+        });
+
+        refreshIcons();
+    }
+
+
+    /* =====================================================
+       ACHIEVEMENTS
+    ===================================================== */
+
+    function getAchievementProgress(achievement) {
+        switch (achievement.type) {
+            case "grades":
+                return state.grades.length;
+
+            case "fives":
+                return state.grades.filter(grade => grade.value === 5).length;
+
+            case "completed":
+                return state.homework.filter(task => task.completed).length;
+
+            case "level":
+                return getLevelInfo().level;
+
+            case "subjects":
+                return new Set(state.grades.map(grade => grade.subject)).size;
+
+            default:
+                return 0;
+        }
+    }
+
+    function isAchievementUnlocked(achievement) {
+        return state.achievements.includes(achievement.id);
+    }
+
+    function updateAchievements() {
+        ACHIEVEMENTS.forEach(achievement => {
+            if (isAchievementUnlocked(achievement)) return;
+
+            if (achievement.unlock &&
+                !state.achievements.includes(achievement.unlock)) {
+                return;
+            }
+
+            const progress = getAchievementProgress(achievement);
+
+            if (progress >= achievement.target) {
+                state.achievements.push(achievement.id);
+
+                addNotification(
+                    "Новое достижение!",
+                    achievement.name,
+                    achievement.icon
+                );
+
+                toast(`Получено достижение: ${achievement.name}`);
+            }
+        });
+
+        saveState();
+    }
+
+    function achievementCard(achievement) {
+        const unlocked = isAchievementUnlocked(achievement);
+        const progress = Math.min(
+            getAchievementProgress(achievement),
+            achievement.target
+        );
+
+        const lockedBy = achievement.unlock &&
+            !state.achievements.includes(achievement.unlock);
+
+        return `
+            <button
+                type="button"
+                class="achievement-card ${unlocked ? "unlocked" : "locked"} rarity-${achievement.rarity}"
+                data-achievement-id="${achievement.id}"
+            >
+                <span class="achievement-card-icon">
+                    <i data-lucide="${achievement.icon}"></i>
+                </span>
+
+                <span class="achievement-card-info">
+                    <strong>${escapeHTML(achievement.name)}</strong>
+                    <small>${escapeHTML(achievement.description)}</small>
+                    <span class="achievement-card-rarity">
+                        ${achievement.rarity === "common"
+                            ? "Обычное"
+                            : achievement.rarity === "rare"
+                                ? "Редкое"
+                                : "Секретное"}
+                    </span>
+                </span>
+
+                <span class="achievement-card-status">
+                    ${unlocked ? "Получено" : lockedBy ? "Закрыто" : `${progress}/${achievement.target}`}
+                </span>
+            </button>
+        `;
+    }
+
+    function renderAchievementPreview() {
+        const container = byId("achievements-preview");
+        if (!container) return;
+
+        const unlocked = ACHIEVEMENTS.filter(item =>
+            isAchievementUnlocked(item)
+        );
+
+        const items = unlocked.length
+            ? unlocked.slice(0, 3)
+            : ACHIEVEMENTS.slice(0, 3);
+
+        container.innerHTML = items.map(achievementCard).join("");
+        refreshIcons();
+    }
+
+    function renderAchievements() {
+        const unlockedCount = state.achievements.length;
+
+        setText("achievements-total", `${unlockedCount}/${ACHIEVEMENTS.length}`);
+
+        const progress = byId("achievements-progress-fill");
+
+        if (progress) {
+            progress.style.width =
+                `${unlockedCount / ACHIEVEMENTS.length * 100}%`;
+        }
+
+        setText(
+            "achievements-progress-label",
+            `Открыто ${unlockedCount} из ${ACHIEVEMENTS.length} достижений.`
+        );
+
+        const list = ACHIEVEMENTS.filter(achievement => {
+            if (achievementCategory === "all") return true;
+            return achievement.rarity === achievementCategory;
+        });
+
+        const container = byId("achievements-grid");
+
+        if (container) {
+            container.innerHTML = list.map(achievementCard).join("");
+        }
+
+        $$(".achievement-category").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.achievementCategory === achievementCategory
+            );
+        });
+
+        refreshIcons();
+    }
+
+    function openAchievementDetail(id) {
+        const achievement = ACHIEVEMENTS.find(item => item.id === id);
+        if (!achievement) return;
+
+        const unlocked = isAchievementUnlocked(achievement);
+        const progress = Math.min(
+            getAchievementProgress(achievement),
+            achievement.target
+        );
+
+        const lockedBy = achievement.unlock &&
+            !state.achievements.includes(achievement.unlock);
+
+        setHTML(
+            "achievement-detail-icon",
+            `<i data-lucide="${achievement.icon}"></i>`
+        );
+
+        setText("achievement-detail-rarity",
+            achievement.rarity === "common"
+                ? "ОБЫЧНОЕ"
+                : achievement.rarity === "rare"
+                    ? "РЕДКОЕ"
+                    : "СЕКРЕТНОЕ"
+        );
+
+        setText("achievement-modal-title", achievement.name);
+        setText("achievement-detail-description", achievement.description);
+        setText("achievement-requirement", achievement.condition);
+
+        setText(
+            "achievement-detail-status",
+            unlocked ? "Получено" : "Не получено"
+        );
+
+        const unlockBox = byId("achievement-unlock-requirement");
+
+        if (lockedBy) {
+            setText(
+                "achievement-unlock-requirement",
+                `Сначала открой достижение: ${ACHIEVEMENTS.find(item =>
+                    item.id === achievement.unlock
+                )?.name || "предыдущее достижение"}`
+            );
+
+            show(unlockBox);
+        } else {
+            hide(unlockBox);
+        }
+
+        const progressBox = byId("achievement-detail-progress");
+
+        if (achievement.type) {
+            show(progressBox);
+
+            const fill = byId("achievement-detail-progress-fill");
+
+            if (fill) {
+                fill.style.width =
+                    `${progress / achievement.target * 100}%`;
+            }
+
+            setText(
+                "achievement-detail-progress-text",
+                `${progress} / ${achievement.target}`
+            );
+        } else {
+            hide(progressBox);
+        }
+
+        openModal("achievement-modal-overlay");
+        refreshIcons();
+    }
+
+
+    /* =====================================================
+       NOTIFICATIONS
+    ===================================================== */
+
+    function addNotification(title, message, icon = "bell") {
+        if (!state.settings.notifications) return;
+
+        state.notifications.unshift({
+            id: uid(),
+            title,
+            message,
+            icon,
+            date: new Date().toISOString(),
+            read: false
+        });
+
+        state.notifications = state.notifications.slice(0, 100);
+
+        saveState();
+        renderNotificationDot();
+    }
+
+    function renderNotificationDot() {
+        const dot = byId("notification-dot");
+        if (!dot) return;
+
+        const unread = state.notifications.some(item => !item.read);
+
+        dot.classList.toggle("hidden", !unread);
+    }
+
+    function renderNotifications() {
+        const list = byId("notifications-list");
+
+        if (!list) return;
+
+        list.innerHTML = state.notifications.length
+            ? state.notifications.map(item => `
+                <div class="notification-card ${item.read ? "read" : "unread"}">
+                    <span class="notification-icon">
+                        <i data-lucide="${escapeHTML(item.icon || "bell")}"></i>
+                    </span>
+
+                    <div class="notification-content">
+                        <strong>${escapeHTML(item.title)}</strong>
+                        <p>${escapeHTML(item.message)}</p>
+                        <small>${escapeHTML(new Date(item.date).toLocaleString("ru-RU"))}</small>
+                    </div>
+                </div>
+            `).join("")
+            : "";
+
+        const empty = byId("notifications-empty");
+
+        if (empty) {
+            empty.classList.toggle(
+                "hidden",
+                state.notifications.length > 0
+            );
+        }
+
+        refreshIcons();
+    }
+
+    function markNotificationsRead() {
+        state.notifications.forEach(item => {
+            item.read = true;
+        });
+
+        saveState();
+        renderNotifications();
+        renderNotificationDot();
+    }
+
+
+    /* =====================================================
+       SIDEBAR
+    ===================================================== */
+
+    function openSidebar() {
+        const sidebar = byId("sidebar");
+        const overlay = byId("sidebar-overlay");
+
+        if (!sidebar || !overlay) return;
+
+        sidebar.classList.add("open");
+        overlay.classList.remove("hidden");
+
+        sidebar.setAttribute("aria-hidden", "false");
+        document.body.classList.add("sidebar-open");
+    }
+
+    function closeSidebar() {
+        const sidebar = byId("sidebar");
+        const overlay = byId("sidebar-overlay");
+
+        if (!sidebar || !overlay) return;
+
+        sidebar.classList.remove("open");
+        overlay.classList.add("hidden");
+
+        sidebar.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("sidebar-open");
+    }
+
+
+    /* =====================================================
+       SCHEDULE EDITOR
+    ===================================================== */
+
+    function openScheduleEditor() {
+        scheduleDraft = state.schedule.map(day => [...day]);
+
+        scheduleEditorDay = 0;
+
+        navigate("schedule-editor");
+        renderScheduleEditor();
+    }
+
+    function renderScheduleEditor() {
+        if (!scheduleDraft) {
+            scheduleDraft = state.schedule.map(day => [...day]);
+        }
+
+        $$(".schedule-editor-day").forEach(button => {
+            button.classList.toggle(
+                "active",
+                Number(button.dataset.scheduleDay) === scheduleEditorDay
+            );
+        });
+
+        const list = byId("schedule-editor-list");
+        if (!list) return;
+
+        const lessons = scheduleDraft[scheduleEditorDay] || [];
+
+        list.innerHTML = lessons.map((subject, index) => `
+            <div class="schedule-editor-item">
+                <span class="schedule-editor-number">${index + 1}</span>
+                <strong>${escapeHTML(subject)}</strong>
+
+                <button
+                    type="button"
+                    class="icon-button"
+                    data-edit-schedule-index="${index}"
+                    aria-label="Редактировать урок"
+                >
+                    <i data-lucide="pencil"></i>
+                </button>
+            </div>
+        `).join("");
+
+        refreshIcons();
+    }
+
+    function openScheduleLessonModal(index = null) {
+        populateSubjectSelects();
+
+        byId("schedule-lesson-form").reset();
+
+        byId("schedule-lesson-edit-index").value =
+            index === null ? "" : String(index);
+
+        const subject = index === null
+            ? ""
+            : scheduleDraft[scheduleEditorDay][index];
+
+        const select = byId("schedule-lesson-name");
+        const custom = byId("schedule-lesson-custom-name");
+
+        if (getAllSubjects().includes(subject)) {
+            select.value = subject;
+            custom.value = "";
+        } else {
+            select.value = "";
+            custom.value = subject || "";
+        }
+
+        setText(
+            "schedule-lesson-modal-title",
+            index === null ? "Добавить урок" : "Редактировать урок"
+        );
+
+        const deleteButton = byId("delete-schedule-lesson");
+
+        if (deleteButton) {
+            deleteButton.classList.toggle("hidden", index === null);
+        }
+
+        openModal("schedule-lesson-modal-overlay");
+    }
+
+    function handleScheduleLessonSubmit(event) {
+        event.preventDefault();
+
+        const indexValue = byId("schedule-lesson-edit-index").value;
+        const index = indexValue === "" ? null : Number(indexValue);
+
+        const customName = byId("schedule-lesson-custom-name").value.trim();
+        const selectedName = byId("schedule-lesson-name").value;
+
+        const name = customName || selectedName;
+
+        if (!name) {
+            toast("Укажи название предмета.", "error");
+            return;
+        }
+
+        if (index === null) {
+            scheduleDraft[scheduleEditorDay].push(name);
+        } else {
+            scheduleDraft[scheduleEditorDay][index] = name;
+        }
+
+        closeModal("schedule-lesson-modal-overlay");
+        renderScheduleEditor();
+    }
+
+    function deleteScheduleLesson() {
+        const index = Number(byId("schedule-lesson-edit-index").value);
+
+        if (!Number.isInteger(index)) return;
+
+        confirmAction(
+            "Удалить урок?",
+            "Урок будет удалён из черновика расписания.",
+            () => {
+                scheduleDraft[scheduleEditorDay].splice(index, 1);
+
+                closeModal("schedule-lesson-modal-overlay");
+                renderScheduleEditor();
+            }
+        );
+    }
+
+    function saveSchedule() {
+        state.schedule = scheduleDraft.map(day => [...day]);
+
+        saveState();
+
+        populateSubjectSelects();
+        renderCalendar();
+        renderLessons();
+
+        toast("Расписание сохранено.");
+        navigate("home");
+    }
+
+
+    /* =====================================================
+       CONFIRMATION
+    ===================================================== */
+
+    function confirmAction(title, message, callback) {
+        setText("confirmation-title", title);
+        setText("confirmation-message", message);
+
+        confirmationCallback = callback;
+
+        openModal("confirmation-modal-overlay");
+    }
+
+    function acceptConfirmation() {
+        const callback = confirmationCallback;
+
+        confirmationCallback = null;
+
+        closeModal("confirmation-modal-overlay");
+
+        if (typeof callback === "function") {
+            callback();
+        }
+    }
+
+
+    /* =====================================================
+       IMPORT / EXPORT
+    ===================================================== */
+
+    function exportData() {
+        const content = JSON.stringify(state, null, 2);
+
+        const blob = new Blob(
+            [content],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `school-os-backup-${todayISO()}.json`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        toast("Резервная копия подготовлена.");
+    }
+
+    function importData(file) {
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            try {
+                const imported = JSON.parse(reader.result);
+
+                if (
+                    !imported ||
+                    typeof imported !== "object" ||
+                    !imported.profile ||
+                    !Array.isArray(imported.grades) ||
+                    !Array.isArray(imported.homework) ||
+                    !Array.isArray(imported.schedule)
+                ) {
+                    throw new Error("Неверная структура файла.");
+                }
+
+                confirmAction(
+                    "Импортировать данные?",
+                    "Текущие данные будут заменены содержимым резервной копии.",
+                    () => {
+                        localStorage.setItem(
+                            STORAGE_KEY,
+                            JSON.stringify(imported)
+                        );
+
+                        state = loadState();
+
+                        applySettings();
+                        renderEverything();
+                        navigate("home");
+
+                        toast("Данные импортированы.");
+                    }
+                );
+            } catch (error) {
+                console.error(error);
+                toast("Файл повреждён или имеет неверный формат.", "error");
+            }
+        };
+
+        reader.readAsText(file);
+    }
+
+
+    /* =====================================================
+       PUSH NOTIFICATIONS
+    ===================================================== */
+
+    function explainPushNotifications() {
+        toast(
+            "Настоящие push-уведомления требуют сервера и настройки Push API.",
+            "info"
+        );
+    }
+
+
+    /* =====================================================
+       RENDER ALL
+    ===================================================== */
+
+    function renderEverything() {
+        populateSubjectSelects();
+
+        renderCalendar();
+        renderLessons();
+
+        renderGrades();
+        renderAnalytics();
+        renderProfile();
+
+        renderHomework();
+        renderAchievements();
+        renderNotifications();
+
+        renderNotificationDot();
+        renderAvatars();
+
+        applySettings();
+        refreshIcons();
+    }
+
+
+    /* =====================================================
+       EVENT LISTENERS
+    ===================================================== */
+
+    function bindEvents() {
+
+        // Onboarding
+
+        byId("welcome-next")?.addEventListener("click", () => {
+            showScreen("registration-screen");
+        });
+
+        byId("registration-back")?.addEventListener("click", () => {
+            showScreen("welcome-screen");
+        });
+
+        byId("registration-form")?.addEventListener(
+            "submit",
+            handleRegistration
+        );
+
+        byId("finish-setup")?.addEventListener("click", finishOnboarding);
+
+        byId("setup-avatar-input")?.addEventListener("change", event => {
+            handleAvatar(event.target.files[0]);
+        });
+
+
+        // Main navigation
+
+        $$(".nav-item").forEach(button => {
+            button.addEventListener("click", () => {
+                navigate(button.dataset.target);
+            });
+        });
+
+        $$("[data-page]").forEach(button => {
+            button.addEventListener("click", () => {
+                navigate(button.dataset.page);
+            });
+        });
+
+
+        // Sidebar
+
+        byId("menu-trigger")?.addEventListener("click", openSidebar);
+        byId("close-sidebar")?.addEventListener("click", closeSidebar);
+        byId("sidebar-overlay")?.addEventListener("click", closeSidebar);
+
+
+        // Notifications
+
+        byId("notification-trigger")?.addEventListener("click", () => {
+            navigate("notifications");
+        });
+
+        byId("mark-all-notifications-read")?.addEventListener(
+            "click",
+            markNotificationsRead
+        );
+
+
+        // Profile
+
+        byId("topbar-avatar")?.addEventListener("click", () => {
+            navigate("profile");
+        });
+
+        byId("edit-profile-button")?.addEventListener(
+            "click",
+            openProfileEditor
+        );
+
+        byId("profile-form")?.addEventListener(
+            "submit",
+            handleProfileEdit
+        );
+
+        byId("profile-avatar-edit")?.addEventListener("click", () => {
+            byId("global-avatar-input")?.click();
+        });
+
+        byId("global-avatar-input")?.addEventListener("change", event => {
+            handleAvatar(event.target.files[0]);
+            event.target.value = "";
+        });
+
+
+        // Calendar
+
+        $$(".calendar-day").forEach(button => {
+            button.addEventListener("click", () => {
+                selectedDay = Number(button.dataset.day);
+                renderCalendar();
+            });
+        });
+
+        $$(".calendar-date").forEach(button => {
+            button.addEventListener("click", () => {
+                if (!button.dataset.date) return;
+
+                currentDate = new Date(
+                    `${button.dataset.date}T12:00:00`
+                );
+
+                selectedDay = weekdayIndex(currentDate);
+
+                renderCalendar();
+            });
+        });
+
+        byId("calendar-prev")?.addEventListener("click", () => {
+            changeWeek(-1);
+        });
+
+        byId("calendar-next")?.addEventListener("click", () => {
+            changeWeek(1);
+        });
+
+
+        // Grades
+
+        byId("add-grade-button")?.addEventListener("click", () => {
+            openGradeModal();
+        });
+
+        byId("grade-form")?.addEventListener(
+            "submit",
+            handleGradeSubmit
+        );
+
+        byId("delete-grade-button")?.addEventListener(
+            "click",
+            deleteGrade
+        );
+
+        byId("grade-history-list")?.addEventListener("click", event => {
+            const item = event.target.closest("[data-grade-id]");
+            if (!item) return;
+
+            const grade = state.grades.find(
+                entry => entry.id === item.dataset.gradeId
+            );
+
+            if (grade) openGradeModal("", grade);
+        });
+
+        byId("subject-grade-history")?.addEventListener("click", event => {
+            const item = event.target.closest("[data-grade-id]");
+            if (!item) return;
+
+            const grade = state.grades.find(
+                entry => entry.id === item.dataset.gradeId
+            );
+
+            if (grade) openGradeModal("", grade);
+        });
+
+        byId("lesson-add-grade")?.addEventListener("click", () => {
+            openGradeModal(selectedLesson?.subject || "");
+        });
+
+        byId("subject-add-grade")?.addEventListener("click", () => {
+            openGradeModal(selectedSubject || "");
+        });
+
+        byId("grade-history-filter")?.addEventListener("click", () => {
+            toast("История отсортирована по дате.");
+        });
+
+
+        // Subject details
+
+        byId("subject-detail-back")?.addEventListener("click", () => {
+            navigate("grades");
+        });
+
+
+        // Homework
+
+        byId("homework-form")?.addEventListener(
+            "submit",
+            handleHomeworkSubmit
+        );
+
+        byId("delete-homework-button")?.addEventListener(
+            "click",
+            deleteHomework
+        );
+
+        byId("lesson-add-homework")?.addEventListener("click", () => {
+            openHomeworkModal(selectedLesson?.subject || "");
+        });
+
+        byId("homework-list")?.addEventListener("change", event => {
+            const checkbox = event.target.closest("[data-homework-toggle]");
+            if (!checkbox) return;
+
+            toggleHomework(
+                checkbox.dataset.homeworkToggle,
+                checkbox.checked
+            );
+        });
+
+        byId("homework-list")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-homework-edit]");
+            if (!button) return;
+
+            const task = state.homework.find(
+                item => item.id === button.dataset.homeworkEdit
+            );
+
+            if (task) openHomeworkModal("", task);
+        });
+
+        $$(".homework-filter").forEach(button => {
+            button.addEventListener("click", () => {
+                homeworkFilter = button.dataset.homeworkFilter;
+                renderHomework();
+            });
+        });
+
+
+        // Analytics
+
+        $$(".period-option").forEach(button => {
+            button.addEventListener("click", () => {
+                analyticsPeriod = button.dataset.period;
+                renderAnalytics();
+            });
+        });
+
+
+        // Achievements
+
+        byId("open-achievements")?.addEventListener("click", () => {
+            navigate("achievements");
+        });
+
+        byId("achievements-back")?.addEventListener("click", () => {
+            navigate("profile");
+        });
+
+        $$(".achievement-category").forEach(button => {
+            button.addEventListener("click", () => {
+                achievementCategory = button.dataset.achievementCategory;
+                renderAchievements();
+            });
+        });
+
+        document.addEventListener("click", event => {
+            const card = event.target.closest("[data-achievement-id]");
+            if (!card) return;
+
+            openAchievementDetail(card.dataset.achievementId);
+        });
+
+
+        // Settings
+
+        $$(".theme-option").forEach(button => {
+            button.addEventListener("click", () => {
+                changeTheme(button.dataset.theme);
+            });
+        });
+
+        $$(".accent-option").forEach(button => {
+            button.addEventListener("click", () => {
+                changeAccent(button.dataset.accent);
+            });
+        });
+
+        byId("custom-accent-color")?.addEventListener("input", event => {
+            changeAccent(event.target.value);
+        });
+
+        $$(".calendar-mode-option").forEach(button => {
+            button.addEventListener("click", () => {
+                changeCalendarMode(button.dataset.calendarMode);
+            });
+        });
+
+        byId("internal-notifications-toggle")?.addEventListener(
+            "change",
+            event => {
+                state.settings.notifications = event.target.checked;
+                saveState();
+
+                renderNotificationDot();
+            }
+        );
+
+        byId("enable-push-notifications")?.addEventListener(
+            "click",
+            explainPushNotifications
+        );
+
+        byId("settings-back")?.addEventListener("click", () => {
+            navigate("home");
+        });
+
+        byId("open-schedule-editor")?.addEventListener(
+            "click",
+            openScheduleEditor
+        );
+
+        byId("edit-schedule-shortcut")?.addEventListener(
+            "click",
+            openScheduleEditor
+        );
+
+
+        // Schedule editor
+
+        byId("schedule-editor-days")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-schedule-day]");
+            if (!button) return;
+
+            scheduleEditorDay = Number(button.dataset.scheduleDay);
+            renderScheduleEditor();
+        });
+
+        byId("schedule-editor-list")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-edit-schedule-index]");
+            if (!button) return;
+
+            openScheduleLessonModal(
+                Number(button.dataset.editScheduleIndex)
+            );
+        });
+
+        byId("add-schedule-lesson")?.addEventListener("click", () => {
+            openScheduleLessonModal();
+        });
+
+        byId("schedule-lesson-form")?.addEventListener(
+            "submit",
+            handleScheduleLessonSubmit
+        );
+
+        byId("delete-schedule-lesson")?.addEventListener(
+            "click",
+            deleteScheduleLesson
+        );
+
+        byId("save-schedule")?.addEventListener("click", saveSchedule);
+
+        byId("schedule-editor-back")?.addEventListener("click", () => {
+            navigate("settings");
+        });
+
+
+        // What's new
+
+        byId("whats-new-back")?.addEventListener("click", () => {
+            navigate("home");
+        });
+
+
+        // Notifications
+
+        byId("notifications-back")?.addEventListener("click", () => {
+            navigate("home");
+        });
+
+
+        // Homework screen
+
+        byId("homework-back")?.addEventListener("click", () => {
+            navigate("home");
+        });
+
+
+        // Data management
+
+        byId("export-data")?.addEventListener("click", exportData);
+
+        byId("import-data-button")?.addEventListener("click", () => {
+            byId("import-data-input")?.click();
+        });
+
+        byId("import-data-input")?.addEventListener("change", event => {
+            importData(event.target.files[0]);
+            event.target.value = "";
+        });
+
+
+        // Confirmation
+
+        byId("confirmation-cancel")?.addEventListener("click", () => {
+            confirmationCallback = null;
+            closeModal("confirmation-modal-overlay");
+        });
+
+        byId("confirmation-accept")?.addEventListener(
+            "click",
+            acceptConfirmation
+        );
+
+
+        // Modals
+
+        setupModalClosers();
+    }
+
+
+    /* =====================================================
+       INITIALIZATION
+    ===================================================== */
+
+    function initialize() {
+        bindEvents();
+
+        updateAchievements();
+
+        if (state.onboardingComplete) {
+            hide(byId("welcome-screen"));
+            hide(byId("registration-screen"));
+            hide(byId("profile-setup-screen"));
+
+            show(byId("main-app"));
+
+            applySettings();
+            renderEverything();
+
+            navigate("home");
+        } else {
+            hide(byId("main-app"));
+            showScreen("welcome-screen");
+
+            const theme = byId("setup-theme");
+
+            if (theme) {
+                theme.value = state.settings.theme;
+            }
+        }
+
+        refreshIcons();
+
+        console.info("School OS 3.0 initialized.");
+    }
+
+
+    // Start application after DOM is ready.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialize);
+    } else {
+        initialize();
+    }
+
+})();
