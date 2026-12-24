@@ -3284,8 +3284,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             state.onboardingComplete = false;
 
-            bindEvents();
-            renderWelcome();
+// Подключаем кнопки приветствия и регистрации.
+bindOnboardingEvents();
+
+// Подключаем остальные события приложения.
+bindEvents();
+
+renderWelcome();
         }
 
         console.info(
