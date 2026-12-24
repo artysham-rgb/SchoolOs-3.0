@@ -274,67 +274,6 @@ textarea {
 }
 
 /* =========================================================
-   LOADING
-========================================================= */
-
-.app-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  background: var(--bg);
-  color: var(--text-secondary);
-  font-size: 12px;
-  letter-spacing: .04em;
-  transition: opacity .35s ease;
-}
-
-.loading-logo {
-  width: 68px;
-  height: 68px;
-  display: grid;
-  place-items: center;
-  border-radius: 22px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--surface));
-  box-shadow: var(--shadow-raised);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -.08em;
-  color: var(--text);
-}
-
-.loading-indicator {
-  width: 92px;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--surface-hover);
-}
-
-.loading-indicator::after {
-  content: "";
-  display: block;
-  width: 35%;
-  height: 100%;
-  background: var(--accent);
-  border-radius: inherit;
-  animation: loadingMove 1s infinite ease-in-out;
-}
-
-@keyframes loadingMove {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
-
-/* =========================================================
    ONBOARDING
 ========================================================= */
 
