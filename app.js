@@ -3250,77 +3250,69 @@ function initializeApplication() {
 }
 
 
+
 /* ============================================================
-   27. STARTUP — FIXED INITIALIZATION
+   27. STARTUP — DIRECT APPLICATION LAUNCH
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const loadingScreen =
-        document.getElementById('appLoading');
-
-    const onboarding =
-        document.getElementById('onboarding');
-
-    const application =
-        document.getElementById('application');
+    const application = document.getElementById('application');
+    const onboarding = document.getElementById('onboarding');
 
     try {
-        // Подключаем обработчики регистрации.
-        bindOnboardingEvents();
+        // Старый отдельный экран регистрации не используется.
+        if (onboarding) {
+            onboarding.hidden = true;
+        }
 
-        // Проверяем, действительно ли профиль заполнен.
-        const hasProfile =
-            Boolean(
-                state.profile &&
-                state.profile.firstName &&
-                state.profile.lastName &&
-                state.profile.className
-            );
+        // Показываем приложение сразу, без экрана загрузки.
+        if (application) {
+            application.hidden = false;
+        }
 
-        // Без завершённой регистрации всегда показываем welcome.
-        if (!state.onboardingComplete || !hasProfile) {
+        applyTheme();
+
+        const hasProfile = Boolean(
+            state.profile &&
+            state.profile.firstName &&
+            state.profile.lastName &&
+            state.profile.className
+        );
+
+        if (state.onboardingComplete && hasProfile) {
+            initializeApplication();
+        } else {
             state.onboardingComplete = false;
 
-            if (application) application.hidden = true;
-
+            bindEvents();
             renderWelcome();
-        } else {
-            // Зарегистрированный пользователь попадает в приложение.
-            if (onboarding) onboarding.hidden = true;
-            if (application) application.hidden = false;
-
-            initializeApplication();
         }
 
         console.info(
-            `%cSchool OS ${SOS.version} — READY`,
-            'font-weight:bold;font-size:14px;'
+            `School OS ${SOS.version} — READY`
         );
 
     } catch (error) {
-        console.error(
-            'School OS startup error:',
-            error
-        );
+        console.error('School OS startup error:', error);
 
-        // При ошибке не оставляем пользователя на вечной заставке.
-        if (application) application.hidden = true;
-
-        if (onboarding) {
-            onboarding.hidden = false;
-            renderWelcome();
+        // Не оставляем пользователя на пустом экране.
+        if (application) {
+            application.hidden = false;
         }
 
-        alert(
-            'Не удалось полностью запустить School OS. ' +
-            'Подробности доступны в консоли браузера.'
-        );
+        const main = document.getElementById('main');
 
-    } finally {
-        // Заставка больше не блокирует интерфейс.
-        if (loadingScreen) {
-            loadingScreen.hidden = true;
-            loadingScreen.setAttribute('aria-hidden', 'true');
+        if (main) {
+            main.innerHTML = `
+                <section class="onboarding-screen">
+                    <h1>Не удалось запустить School OS</h1>
+                    <p>Возникла ошибка при подготовке приложения.</p>
+                    <button class="primary-button"
+                        onclick="location.reload()">
+                        Повторить запуск
+                    </button>
+                </section>
+            `;
         }
     }
 });
