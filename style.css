@@ -4295,6 +4295,12 @@ textarea {
 .notification-content {
     overflow-wrap: anywhere;
 }
+/* Hide calendar and navigation shapes */
+.navigation-indicator,
+.calendar-indicator,
+.calendar-date-indicator {
+    display: none !important;
+}
 
 /* =========================================================
    END OF SCHOOL OS 3.0 STYLE SYSTEM
